@@ -110,7 +110,7 @@ try:
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         info = {}
-        for name, url in (("馬太福音", "http://127.0.0.1:8771/"), ("測試卷", "http://127.0.0.1:8771/zz/")):
+        for name, url in (("馬太福音", "http://127.0.0.1:8771/matthew/"), ("測試卷", "http://127.0.0.1:8771/zz/")):
             pg.goto(url)
             pg.wait_for_function("navigator.serviceWorker.controller !== null", timeout=15000)
             # 玩一題經文定位（全書），讓遊戲寫入本機紀錄
@@ -128,8 +128,8 @@ try:
         m, z = info["馬太福音"], info["測試卷"]
         print("  馬太福音:", m)
         print("  測試卷:", z)
-        check(m["scope"] == "http://127.0.0.1:8771/" and z["scope"] == "http://127.0.0.1:8771/zz/",
-              "兩卷 Service Worker 範圍各自獨立（/ 與 /zz/）")
+        check(m["scope"] == "http://127.0.0.1:8771/matthew/" and z["scope"] == "http://127.0.0.1:8771/zz/",
+              "兩卷 Service Worker 範圍各自獨立（/matthew/ 與 /zz/）")
         check(m["title"].startswith("馬太福音") and z["title"].startswith("測試卷"), "兩卷頁面標題正確")
         check(m["cells"] == 28 and m["secs"] == 7, f"馬太福音章節條 28 格、7 段（實際 {m['cells']} 格、{m['secs']} 段）")
         check(z["cells"] == 9 and z["secs"] == 3, f"測試卷章節條 9 格、3 段（實際 {z['cells']} 格、{z['secs']} 段）")

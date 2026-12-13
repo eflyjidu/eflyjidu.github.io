@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF9F2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="馬太福音">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex, nofollow"><!-- 試玩期不讓搜尋引擎收錄（Q25）；正式公開時移除 -->
+<title>馬太福音・這是第幾章？</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-tc@5/500.css">
+<style>
+:root{
+  color-scheme:light;
+  --paper:#FFF9F2; --card:#FFFFFF; --ink:#3D3029; --muted:#7D6B60; --line:#F0E3D5;
+  --accent:#BF5E35; --accent-d:#A04B29; --accent-soft:#FBE7DA;
+  --hit:#3F9468; --near:#C99230; --miss:#C25A52;
+  --s1:#E0916A; --s2:#6FA3CC; --s3:#A08ACB; --s4:#D3A94E; --s5:#5EAA9E; --s6:#D3869F; --s7:#7F92C9;
+  --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --sans:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --fs-frag:clamp(1.6rem,4.6vw,2.6rem);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(1200px 420px at 12% -8%,#FDEBDC 0,transparent 60%),radial-gradient(900px 380px at 100% 0,#FDF2E0 0,transparent 55%),var(--paper);background-attachment:fixed;color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--s2);outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px 64px}
+header.top{display:flex;align-items:center;gap:16px;padding:18px 20px;max-width:960px;margin:0 auto}
+.brand{font-family:var(--serif);font-size:1.35rem;letter-spacing:.04em;background:none;border:0;padding:0}
+.brand small{font-family:var(--sans);font-size:.85rem;color:var(--muted);margin-left:.6em;letter-spacing:0}
+.modes{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
+.modes button{border:0;background:none;padding:6px 16px;border-radius:999px;font-size:.95rem}
+.modes button[aria-pressed=true]{background:var(--accent);color:#fff}
+
+/* ---------- 章節條：本遊戲的招牌 ---------- */
+.strip{display:grid;grid-template-columns:repeat(28,minmax(0,1fr));gap:3px;margin:8px 0 4px} /* minmax＋.cell min-width:0、width:100%：641～920px 寬不溢出、章格不重疊（AA） */
+.strip .sec-label{grid-row:1;font-size:.72rem;color:var(--c);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:2px;border-bottom:3px solid var(--c)}
+.cell{grid-row:2;aspect-ratio:3/4;min-height:38px;min-width:0;width:100%;border:1px solid color-mix(in srgb,var(--c) 35%,#fff);background:color-mix(in srgb,var(--c) 9%,#fff);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;font-size:.9rem;position:relative;padding:0}
+.cell:hover:not(:disabled){border-color:var(--c);background:color-mix(in srgb,var(--c) 28%,#fff);transform:translateY(-2px)}
+.cell{transition:transform .1s,background .1s}
+.cell:disabled{cursor:default}
+.cell.dim{opacity:.35}
+.cell.correct{background:var(--hit);border-color:var(--hit);color:#fff;font-weight:600}
+.cell.picked{box-shadow:0 0 0 3px var(--ink) inset;background:color-mix(in srgb,var(--c) 40%,#fff)}
+.cell.picked.correct{box-shadow:0 0 0 3px #fff inset;background:var(--hit)}
+/* 顯示語言切換與英文（需-003 第二期，D-081） */
+/* 設定選單（X9，使用者決定）：頁首一顆 ⚙，打開後有音效、背景音樂、顯示語言；語言只在個人首頁、帶領者設定頁可切換 */
+.setw{position:relative;flex:none}
+.setmenu{position:absolute;right:0;top:calc(100% + 8px);z-index:40;width:15.5rem;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 28px rgba(60,40,20,.16)}
+.setmenu .sfx{display:flex;width:100%;height:46px;padding:0 12px;border:0;border-radius:10px;justify-content:flex-start;gap:10px;background:none;color:var(--ink)}
+.setmenu .sfx .sfxt{display:inline}
+.setmenu .sfx .st{margin-left:auto;font-size:.8rem;padding:2px 10px;border-radius:999px;background:var(--accent);color:#fff}
+.setmenu .sfx[aria-pressed="false"] .st{background:var(--line);color:var(--muted)}
+.setmenu .sfx:hover,.setmenu .lopt:hover,.setmenu .sfx:focus-visible,.setmenu .lopt:focus-visible{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.setmenu h4{margin:8px 12px 4px;padding-top:8px;border-top:1px solid var(--line);font-size:.8rem;font-weight:500;color:var(--muted)}
+.lopt{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:.95rem;text-align:left;cursor:pointer;white-space:nowrap}
+.lopt .ck{width:1em;color:var(--accent);font-weight:700}
+.lopt small{color:var(--muted);font-size:.8rem;margin-left:auto}
+.lopt:disabled{cursor:default;opacity:.45}
+/* 頁首「關於」（Z4，使用者決定）：在 ⚙ 設定右邊，只顯示兩個字；只在個人首頁、帶領者設定頁可按（遊戲中按下會打斷這一局） */
+.abtn{flex:none;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:.95rem;white-space:nowrap;cursor:pointer}
+.abtn:disabled{cursor:default;opacity:.45}
+.setmenu .lnote{margin:2px 12px 6px;font-size:.8rem;color:var(--muted)}
+.frag.en::before{content:"“"}.frag.en::after{content:"”"}
+.frag.sub{font-size:calc(var(--fs-frag)*.62);color:var(--muted);margin-top:-18px}
+.en2{display:block;font-size:.92em;color:var(--muted);margin-top:3px}
+.ctx.en2{margin-top:10px;font-size:1em}
+.cell .m{position:absolute;left:3px;right:3px;bottom:3px;height:4px;border-radius:2px;background:var(--c);opacity:var(--o,0)}
+/* 章數多（超過 STRIP_ONE_ROW 章，例：創世記 50 章）：每列 10 章、多列，段名改為圖例（需-001，D-079） */
+.strip.multi{grid-template-columns:repeat(10,minmax(0,1fr));max-width:640px}
+.strip.multi .cell{grid-row:auto;aspect-ratio:auto;min-height:0;height:46px;font-size:1rem}
+.strip-legend{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:.78rem;color:var(--muted);margin-bottom:4px}
+.strip-legend .lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.strip-legend .lg::before{content:"";width:12px;height:12px;border-radius:3px;background:color-mix(in srgb,var(--c) 45%,#fff);border:1px solid var(--c)}
+body.leader .strip.multi{max-width:920px;gap:5px}
+body.leader .strip.multi .cell{height:62px;font-size:1.35rem}
+body.leader .strip-legend{font-size:1rem}
+@media (max-width:640px){
+  .strip{grid-template-columns:repeat(14,minmax(0,1fr))} /* minmax：320px 寬不橫向溢出（需-001） */
+  .strip .sec-label{display:none}
+  .cell{grid-row:auto;aspect-ratio:auto;min-height:0;height:40px;font-size:.85rem}
+  .strip.multi{grid-template-columns:repeat(10,minmax(0,1fr))}
+  .strip.multi .cell{height:42px;font-size:.95rem}
+  body.leader .strip.multi .cell{height:48px;font-size:1.1rem}
+  .brand small{display:none}
+  header.top{padding:14px 16px}
+  .wrap{padding:0 16px 48px}
+}
+
+/* ---------- 題目 ---------- */
+.progress{display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem;margin:20px 0 8px;font-variant-numeric:tabular-nums}
+.frag{font-family:var(--serif);font-weight:500;font-size:var(--fs-frag);line-height:1.55;margin:28px 0 32px;max-width:24em;text-wrap:balance}
+.frag::before{content:"「"}.frag::after{content:"」"}
+.frag.td::before{content:"†\2009「"}.frag.en.td::before{content:"†\2009“"}
+.dag{font-family:var(--serif);color:var(--accent);margin-right:.25em;cursor:help}
+.score{font-size:clamp(2.4rem,7vw,3.6rem);font-weight:700;margin:16px 0 20px;font-variant-numeric:tabular-nums}
+.score small{font-size:.45em;color:var(--muted);font-weight:400}
+.ask{font-size:1rem;color:var(--muted);margin:0 0 4px}
+
+.reveal{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 20px rgba(120,70,20,.08);padding:20px 22px;margin-top:22px;animation:rise .25s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.verdict{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.verdict .pts{font-size:1.8rem;font-weight:700;font-variant-numeric:tabular-nums}
+.verdict .pts.hit{color:var(--hit)}.verdict .pts.near{color:var(--near)}.verdict .pts.miss{color:var(--miss)}
+.ref{font-weight:600}
+.ctx{font-family:var(--serif);line-height:1.9;margin:14px 0 0;padding-left:14px;border-left:3px solid var(--line)}
+.ctx p{margin:0 0 4px}
+.ctx sup{font-family:var(--sans);color:var(--muted);font-size:.7rem;margin-right:3px}
+.ctx mark{background:color-mix(in srgb,var(--near) 22%,transparent);color:inherit;padding:0 1px}
+.ctx .other{color:var(--muted)}
+.note{margin-top:14px;padding:10px 14px;background:color-mix(in srgb,var(--s2) 9%,#fff);border-radius:10px;font-size:.95rem}
+.note b{color:var(--s2);margin-right:.5em}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.btn{border:1px solid var(--accent);background:var(--accent);color:#fff;padding:10px 22px;border-radius:999px;font-weight:700;box-shadow:0 3px 0 var(--accent-d);transition:transform .08s,box-shadow .08s}
+.btn:hover:not(:disabled){background:var(--accent-d);border-color:var(--accent-d)}
+.btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--accent-d)}
+.btn.ghost{background:#fff;color:var(--accent-d);box-shadow:0 3px 0 var(--accent-soft)}
+.btn:disabled{opacity:.4;cursor:default}
+
+/* ---------- 首頁 ---------- */
+.hero{padding:28px 0 8px}
+.hero h1{font-family:var(--serif);font-weight:500;background:linear-gradient(90deg,#C9744C,#C46F8A 60%,#8F79B8);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:clamp(2rem,6vw,3.2rem);margin:0;line-height:1.2}
+.hero p{color:var(--muted);margin:10px 0 0;max-width:34em}
+h2{font-size:1.05rem;margin:36px 0 10px}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.level{text-align:left;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 12%,#fff),#fff 60%);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:12px 14px}
+.level:hover{border-color:var(--c)}
+.level .n{display:block;font-weight:600}
+.level .r{display:block;color:var(--muted);font-size:.85rem}
+.level.whole{--c:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.legend{color:var(--muted);font-size:.85rem;margin-top:6px}
+
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:24px}
+.game{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 10%,#fff),#fff 70%);border:1px solid color-mix(in srgb,var(--c) 25%,#fff);border-top:4px solid var(--c);border-radius:16px;padding:18px 18px 16px;min-height:150px;box-shadow:0 6px 18px rgba(120,70,20,.07);transition:transform .12s,box-shadow .12s}
+.game:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(120,70,20,.12)}
+.game[data-g=locate]{--c:var(--s1)}.game[data-g=order]{--c:var(--s2)}.game[data-g=wrong]{--c:var(--s6)}
+.game .gn{font-family:var(--serif);font-size:1.45rem;font-weight:500}
+.game .gd{color:var(--muted);font-size:.92rem;flex:1}
+.game .gc{font-size:.85rem;font-variant-numeric:tabular-nums;color:var(--ink);background:color-mix(in srgb,var(--c) 24%,#fff);border-radius:999px;padding:1px 10px;font-weight:600}
+.level:disabled{opacity:.45;cursor:default}
+.link{border:0;background:none;padding:4px 2px;text-decoration:underline;text-underline-offset:3px;color:var(--muted);font-size:.9rem;min-height:32px}
+.link:hover{color:var(--ink)}
+.link.danger{color:var(--miss);font-weight:600}
+.quit{display:inline-flex;gap:10px;align-items:center;white-space:nowrap;margin-left:auto}
+.progress{align-items:center;flex-wrap:wrap;gap:4px 12px}
+/* ---------- 事件排序 ---------- */
+.cards{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ocard{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--s2);border-radius:12px;box-shadow:0 2px 8px rgba(120,70,20,.06);padding:10px 10px 10px 6px;touch-action:none;user-select:none}
+.ocard.dragging{box-shadow:0 8px 24px rgba(29,39,51,.18);border-color:var(--ink);position:relative;z-index:2}
+.handle{width:28px;align-self:stretch;display:flex;align-items:center;justify-content:center;color:var(--muted);cursor:grab;border:0;background:none;font-size:1.2rem}
+.ocard .t{flex:1;font-family:var(--serif);font-size:1.15rem;line-height:1.5}
+.ocard .mv{display:flex;flex-direction:column;gap:2px}
+.ocard .mv button{border:1px solid var(--line);background:var(--paper);border-radius:4px;width:34px;height:24px;padding:0;line-height:1}
+.ocard .tag{font-size:.85rem;color:var(--muted);white-space:nowrap}
+.ocard.ok{border-color:var(--hit);background:color-mix(in srgb,var(--hit) 8%,#fff)}
+.ocard.bad{border-color:var(--miss);background:color-mix(in srgb,var(--miss) 6%,#fff)}
+.ocard .letter{font-weight:700;width:28px;text-align:center}
+
+/* ---------- 帶領者模式 ---------- */
+body.leader{--fs-frag:clamp(2rem,5.4vw,3.6rem);font-size:19px}
+body.leader .wrap{max-width:1280px}
+body.leader header.top{max-width:1280px}
+.form{display:grid;grid-template-columns:max-content 1fr;gap:14px 18px;align-items:center;background:var(--card);border:1px solid var(--line);border-top:6px solid var(--s1);border-radius:16px;box-shadow:0 6px 18px rgba(120,70,20,.07);padding:22px;max-width:620px}
+.form select,.form input[type=number]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);-webkit-text-fill-color:var(--ink);opacity:1}
+.form input[type=checkbox]{accent-color:var(--ink)}
+.form>*{min-width:0}.form select{max-width:100%}
+.teams{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.team{flex:1 1 150px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 10%,#fff),#fff 70%);border:1px solid color-mix(in srgb,var(--c) 30%,#fff);border-top:6px solid var(--c);border-radius:14px;padding:10px 12px}
+.team .nm{font-weight:600}
+.team .sc{font-size:2rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.team .st{font-size:.85rem;color:var(--muted);margin-top:4px;min-height:1.4em}
+.team .st b{color:var(--ink)}
+.team.now{box-shadow:0 0 0 3px var(--c);border-color:var(--c)}
+.team.done .st{color:var(--hit)}
+.turn{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;background:color-mix(in srgb,var(--c) 12%,#fff);border:1px solid var(--line);border-left:8px solid var(--c);border-radius:10px;padding:14px 16px;margin-top:18px}
+.turn .who{font-size:1.35rem;font-weight:700;flex:1 1 220px}
+.turn .who small{display:block;font-size:.85rem;font-weight:400;color:var(--muted)}
+.turn .btn{min-height:46px}
+.tmarks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tmarks span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:6px;padding:2px 8px;font-size:.9rem;background:var(--card)}
+.team .gain{font-size:1rem;font-weight:600}.team .gain.hit{color:var(--hit)}.team .gain.near{color:var(--near)}.team .gain.miss{color:var(--miss)}
+.timer{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px}
+.timer i{display:block;height:100%;background:linear-gradient(90deg,var(--s4),var(--s1));width:100%;transition:width 1s linear}
+.timer.out i{background:var(--miss)}
+.empty{color:var(--muted);padding:24px 0}
+.foot{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);text-align:center}
+.about h3{font-size:1rem;margin:28px 0 6px}
+.about p,.about li{font-size:.92rem;line-height:1.7}
+.about ul{padding-left:1.2em;margin:6px 0}
+.about a{color:var(--accent-d)}
+.list{list-style:none;padding:0;margin:0}
+.list li{border-bottom:1px solid var(--line);padding:10px 0;display:flex;gap:12px;align-items:baseline}
+.list .f{font-family:var(--serif);flex:1}
+.sfx{display:inline-flex;align-items:center;gap:6px;flex:none;padding:0 12px;height:40px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer}
+.sfx[aria-pressed="false"]{color:var(--muted)}
+.sfx .off{display:none}.sfx[aria-pressed="false"] .on{display:none}.sfx[aria-pressed="false"] .off{display:inline}
+.hint{color:var(--muted);font-size:.85rem;margin:14px 0 -6px}
+.level .scope{color:var(--ink);font-weight:500}
+@media (max-width:600px){.sfx{padding:0;width:40px;justify-content:center}.sfx .sfxt{display:none}header.top{gap:10px}}
+.brand,.modes button{white-space:nowrap}
+@media (max-width:420px){header.top{gap:6px;padding-inline:12px}.brand{font-size:1.15rem;letter-spacing:0}.modes button{padding:6px 10px;font-size:.9rem}.sfx{width:36px;height:36px}} /* 窄螢幕：音效、音樂、安裝三顆按鈕＋書名＋模式切換排一列 */
+@media (max-width:350px){header.top{gap:4px;padding-inline:8px}.brand{font-size:1rem}.modes{padding:2px}.modes button{padding:5px 8px;font-size:.85rem}.sfx{width:32px;height:32px}}
+/* 頁首「關於」窄螢幕（Z4）：放在原有頁首窄螢幕規則之後才會生效 */
+@media (max-width:420px){.abtn{height:36px;padding:0 9px;font-size:.88rem}}
+@media (max-width:380px) and (min-width:351px){header.top{gap:4px}.abtn{padding:0 7px}.modes button{padding:6px 8px}}
+@media (max-width:350px){.abtn{height:32px;padding:0 6px;font-size:.82rem}}
+.sfx[hidden],.insthelp[hidden]{display:none}
+body.leader #bgm,body.leader .setmenu .bgmrow{display:none} /* 背景音樂只在個人模式（Q77） */
+.insthelp{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100% - 32px));background:var(--card);border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:16px;box-shadow:0 12px 32px rgba(80,40,10,.18);padding:14px 18px;z-index:60;font-size:.95rem}
+.insthelp p{margin:0 0 8px}
+@media (display-mode:standalone){body{padding-top:env(safe-area-inset-top)}}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 1.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="brand" id="home">馬太福音<small>原文小遊戲</small></button>
+  <div class="modes" role="group" aria-label="模式">
+    <button data-mode="solo" aria-pressed="true">個人</button>
+    <button data-mode="leader" aria-pressed="false">帶領者</button>
+  </div>
+  <div class="setw" id="setw">
+  <button class="sfx" id="setbtn" aria-haspopup="true" aria-expanded="false" aria-controls="setmenu" title="設定" aria-label="設定">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    <span class="sfxt">設定</span>
+  </button>
+  <div class="setmenu" id="setmenu" hidden>
+      <button class="sfx" id="sfx" aria-pressed="true" aria-label="音效：開" title="音效開關">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>
+          <g class="on" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a7.5 7.5 0 0 1 0 11"/></g>
+          <g class="off" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 9l5 6M21 9l-5 6"/></g></svg>
+        <span class="sfxt">音效</span><span class="st">開</span>
+      </button>
+      <button class="sfx bgmrow" id="bgm" aria-pressed="false" aria-label="背景音樂：關" title="背景音樂（奇異恩典）">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 17V6l10-2v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.5" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.5" fill="currentColor"/>
+          <g class="off" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18"/></g></svg>
+        <span class="sfxt">音樂</span><span class="st">關</span>
+      </button>
+    <div id="langsec"></div>
+  </div>
+  </div>
+  <button class="abtn" id="about-link" title="關於・意見回饋" aria-label="關於・意見回饋">關於</button>
+  <button class="sfx" id="inst" hidden title="安裝成 App">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg>
+    <span class="sfxt">安裝</span>
+  </button>
+</header>
+<div class="insthelp" id="insthelp" hidden role="dialog" aria-label="安裝說明">
+  <p><b>加到主畫面，像 App 一樣使用</b></p>
+  <div id="insthow"></div>
+  <button class="btn ghost" id="insthelpx">知道了</button>
+</div>
+<main class="wrap" id="app"></main>
+
+<script>
+const DATA = {"book":"馬太福音","version":"1.0","chapters":28,"sections":[[1,4,"降生與預備"],[5,7,"登山寶訓"],[8,10,"神蹟與差遣"],[11,13,"反對與天國比喻"],[14,18,"門徒的訓練"],[19,25,"往耶路撒冷"],[26,28,"受難與復活"]],"scoring":{"0":100,"else":0},"locate":[{"id":"LOC-E01","frag":"亞伯拉罕生以撒；以撒生雅各","ch":1,"v":2,"hl":[0,13],"sec":1,"diff":1,"note":"家譜分成三段，每段十四代（1:17）。","ext":"","ctx":[{"v":1,"t":"亞伯拉罕的後裔，大衛的子孫（後裔，子孫：原文是兒子；下同），耶穌基督的家譜："},{"v":2,"t":"亞伯拉罕生以撒；以撒生雅各；雅各生猶大和他的弟兄；"},{"v":3,"t":"猶大從她瑪氏生法勒斯和謝拉；法勒斯生希斯崙；希斯崙生亞蘭；"}],"frag_en":"Abraham was the father of Isaac, Isaac the father of Jacob","v_en":2,"hl_en":[0,58],"ctx_en":[{"v":1,"t":"This is the record of the genealogy of Jesus Christ, the son of David, the son of Abraham:"},{"v":2,"t":"Abraham was the father of Isaac, Isaac the father of Jacob, and Jacob the father of Judah and his brothers."},{"v":3,"t":"Judah was the father of Perez and Zerah by Tamar, Perez the father of Hezron, and Hezron the father of Ram."}],"note_en":"The genealogy is arranged in three sets of fourteen generations (1:17).","ext_en":""},{"id":"LOC-E02","frag":"只管娶過你的妻子馬利亞來","ch":1,"v":20,"hl":[36,48],"sec":1,"diff":2,"note":"注意：2:13、2:19 天使又兩次在夢中向約瑟顯現；本題指的是第一次（1:20-21）。","ext":"","ctx":[{"v":19,"t":"她丈夫約瑟是個義人，不願意明明地羞辱她，想要暗暗地把她休了。"},{"v":20,"t":"正思念這事的時候，有主的使者向他夢中顯現，說：「大衛的子孫約瑟，不要怕！只管娶過你的妻子馬利亞來，因她所懷的孕是從聖靈來的。"},{"v":21,"t":"她將要生一個兒子，你要給他起名叫耶穌，因他要將自己的百姓從罪惡裡救出來。」"}],"frag_en":"do not be afraid to embrace Mary as your wife","v_en":20,"hl_en":[121,166],"ctx_en":[{"v":19,"t":"Because Joseph her husband was a righteous man and was unwilling to disgrace her publicly, he resolved to divorce her quietly."},{"v":20,"t":"But after he had pondered these things, an angel of the Lord appeared to him in a dream and said, “Joseph, son of David, do not be afraid to embrace Mary as your wife, for the One conceived in her is from the Holy Spirit."},{"v":21,"t":"She will give birth to a Son, and you are to give Him the name Jesus, because He will save His people from their sins.”"}],"note_en":"Careful: an angel appears to Joseph in a dream two more times (2:13, 2:19). This question is about the first time (1:20–21).","ext_en":""},{"id":"LOC-E03","frag":"我們在東方看見他的星，特來拜他","ch":2,"v":2,"hl":[16,31],"sec":1,"diff":1,"note":"","ext":"","ctx":[{"v":1,"t":"當希律王的時候，耶穌生在猶太的伯利恆。有幾個博士從東方來到耶路撒冷，說："},{"v":2,"t":"「那生下來作猶太人之王的在哪裡？我們在東方看見他的星，特來拜他。」"},{"v":3,"t":"希律王聽見了，就心裡不安；耶路撒冷合城的人也都不安。"}],"frag_en":"We saw His star in the east and have come to worship Him.","v_en":2,"hl_en":[62,119],"ctx_en":[{"v":1,"t":"After Jesus was born in Bethlehem in Judea, during the time of King Herod, Magi from the east arrived in Jerusalem,"},{"v":2,"t":"asking, “Where is the One who has been born King of the Jews? We saw His star in the east and have come to worship Him.”"},{"v":3,"t":"When King Herod heard this, he was disturbed, and all Jerusalem with him."}],"note_en":"","ext_en":""},{"id":"LOC-E04","frag":"夜間帶著小孩子和他母親往埃及去","ch":2,"v":14,"hl":[6,21],"sec":1,"diff":2,"note":"","ext":"","ctx":[{"v":13,"t":"他們去後，有主的使者向約瑟夢中顯現，說：「起來！帶著小孩子同他母親逃往埃及，住在那裡，等我吩咐你；因為希律必尋找小孩子，要除滅他。」"},{"v":14,"t":"約瑟就起來，夜間帶著小孩子和他母親往埃及去，"},{"v":15,"t":"住在那裡，直到希律死了。這是要應驗主藉先知所說的話，說：「我從埃及召出我的兒子來。」"}],"frag_en":"So he got up, took the Child and His mother by night, and withdrew to Egypt","v_en":14,"hl_en":[0,75],"ctx_en":[{"v":13,"t":"When the Magi had gone, an angel of the Lord appeared to Joseph in a dream. “Get up!” he said. “Take the Child and His mother and flee to Egypt. Stay there until I tell you, for Herod is going to search for the Child to kill Him.”"},{"v":14,"t":"So he got up, took the Child and His mother by night, and withdrew to Egypt,"},{"v":15,"t":"where he stayed until the death of Herod. This fulfilled what the Lord had spoken through the prophet: “Out of Egypt I called My Son.”"}],"note_en":"","ext_en":""},{"id":"LOC-E05","frag":"凡兩歲以裡的，都殺盡了","ch":2,"v":16,"hl":[48,59],"sec":1,"diff":2,"note":"","ext":"","ctx":[{"v":15,"t":"住在那裡，直到希律死了。這是要應驗主藉先知所說的話，說：「我從埃及召出我的兒子來。」"},{"v":16,"t":"希律見自己被博士愚弄，就大大發怒，差人將伯利恆城裡並四境所有的男孩，照著他向博士仔細查問的時候，凡兩歲以裡的，都殺盡了。"},{"v":17,"t":"這就應了先知耶利米的話，說："}],"frag_en":"he put to death all the boys in Bethlehem and its vicinity who were two years old and under","v_en":16,"hl_en":[96,187],"ctx_en":[{"v":15,"t":"where he stayed until the death of Herod. This fulfilled what the Lord had spoken through the prophet: “Out of Egypt I called My Son.”"},{"v":16,"t":"When Herod saw that he had been outwitted by the Magi, he was filled with rage. Sending orders, he put to death all the boys in Bethlehem and its vicinity who were two years old and under, according to the time he had learned from the Magi."},{"v":17,"t":"Then what was spoken through the prophet Jeremiah was fulfilled:"}],"note_en":"","ext_en":""},{"id":"LOC-E06","frag":"預備主的道，修直他的路！","ch":3,"v":3,"hl":[27,39],"sec":1,"diff":1,"note":"","ext":"","ctx":[{"v":2,"t":"「天國近了，你們應當悔改！」"},{"v":3,"t":"這人就是先知以賽亞所說的。他說：「在曠野有人聲喊著說：預備主的道，修直他的路！」"},{"v":4,"t":"這約翰身穿駱駝毛的衣服，腰束皮帶，吃的是蝗蟲、野蜜。"}],"frag_en":"Prepare the way for the Lord, make straight paths for Him.","v_en":3,"hl_en":[101,159],"ctx_en":[{"v":2,"t":"and saying, “Repent, for the kingdom of heaven is near.”"},{"v":3,"t":"This is he who was spoken of through the prophet Isaiah: “A voice of one calling in the wilderness, ‘Prepare the way for the Lord, make straight paths for Him.’”"},{"v":4,"t":"John wore a garment of camel’s hair, with a leather belt around his waist. His food was locusts and wild honey."}],"note_en":"","ext_en":""},{"id":"LOC-E07","frag":"他就看見神的靈彷彿鴿子降下","ch":3,"v":16,"hl":[22,35],"sec":1,"diff":1,"note":"注意：3:17 天上的聲音所說的話，在 17:5 耶穌變像時也再次出現。","ext":"","ctx":[{"v":15,"t":"耶穌回答說：「你暫且許我，因為我們理當這樣盡諸般的義（或譯：禮）。」於是約翰許了他。"},{"v":16,"t":"耶穌受了洗，隨即從水裡上來。天忽然為他開了，他就看見神的靈彷彿鴿子降下，落在他身上。"},{"v":17,"t":"從天上有聲音說：「這是我的愛子，我所喜悅的。」"}],"frag_en":"Suddenly the heavens were opened, and He saw the Spirit of God descending like a dove and resting on Him.","v_en":16,"hl_en":[60,165],"ctx_en":[{"v":15,"t":"“Let it be so now,” Jesus replied. “It is fitting for us to fulfill all righteousness in this way.” Then John permitted Him."},{"v":16,"t":"As soon as Jesus was baptized, He went up out of the water. Suddenly the heavens were opened, and He saw the Spirit of God descending like a dove and resting on Him."},{"v":17,"t":"And a voice from heaven said, “This is My beloved Son, in whom I am well pleased!”"}],"note_en":"Careful: the words spoken from heaven in 3:17 are heard again when Jesus is transfigured (17:5).","ext_en":""},{"id":"LOC-E08","frag":"他禁食四十晝夜，後來就餓了","ch":4,"v":2,"hl":[0,13],"sec":1,"diff":1,"note":"耶穌三次都引用經上所記的話回答（4:4、4:7、4:10）。","ext":"所引經文出自申命記（申8:3、6:16、6:13）。","ctx":[{"v":1,"t":"當時，耶穌被聖靈引到曠野，受魔鬼的試探。"},{"v":2,"t":"他禁食四十晝夜，後來就餓了。"},{"v":3,"t":"那試探人的進前來，對他說：「你若是神的兒子，可以吩咐這些石頭變成食物。」"}],"frag_en":"After fasting forty days and forty nights, He was hungry.","v_en":2,"hl_en":[0,57],"ctx_en":[{"v":1,"t":"Then Jesus was led by the Spirit into the wilderness to be tempted by the devil."},{"v":2,"t":"After fasting forty days and forty nights, He was hungry."},{"v":3,"t":"The tempter came to Him and said, “If You are the Son of God, tell these stones to become bread.”"}],"note_en":"Each of the three times, Jesus replies by citing Scripture (4:4, 4:7, 4:10).","ext_en":"The passages He cites are from Deuteronomy (Deut 8:3, 6:16, 6:13)."},{"id":"LOC-E09","frag":"我要叫你們得人如得魚一樣","ch":4,"v":19,"hl":[13,25],"sec":1,"diff":1,"note":"","ext":"","ctx":[{"v":18,"t":"耶穌在加利利海邊行走，看見弟兄二人，就是那稱呼彼得的西門和他兄弟安得烈，在海裡撒網；他們本是打魚的。"},{"v":19,"t":"耶穌對他們說：「來跟從我，我要叫你們得人如得魚一樣。」"},{"v":20,"t":"他們就立刻捨了網，跟從了他。"}],"frag_en":"He saw two brothers, Simon called Peter and his brother Andrew.","v_en":18,"hl_en":[48,111],"ctx_en":[{"v":18,"t":"As Jesus was walking beside the Sea of Galilee, He saw two brothers, Simon called Peter and his brother Andrew. They were casting a net into the sea, for they were fishermen."},{"v":19,"t":"“Come, follow Me,” Jesus said, “and I will make you fishers of men.”"},{"v":20,"t":"And at once they left their nets and followed Him."}],"note_en":"Careful: 10:2–4 lists these brothers again among the Twelve, but here Jesus first calls them at the lakeshore (4:18–20).","ext_en":""},{"id":"LOC-E10","frag":"哀慟的人有福了！因為他們必得安慰","ch":5,"v":4,"hl":[0,16],"sec":2,"diff":1,"note":"7:28 以「耶穌講完了這些話」作結，登山寶訓到此結束。","ext":"學者常把馬太福音的講論分為五大段（5–7、10、13、18、24–25章），登山寶訓是第一段。","ctx":[{"v":3,"t":"虛心的人有福了！因為天國是他們的。"},{"v":4,"t":"哀慟的人有福了！因為他們必得安慰。"},{"v":5,"t":"溫柔的人有福了！因為他們必承受地土。"}],"frag_en":"Blessed are those who mourn, for they will be comforted.","v_en":4,"hl_en":[0,56],"ctx_en":[{"v":3,"t":"“Blessed are the poor in spirit, for theirs is the kingdom of heaven."},{"v":4,"t":"Blessed are those who mourn, for they will be comforted."},{"v":5,"t":"Blessed are the meek, for they will inherit the earth."}],"note_en":"The Sermon on the Mount closes at 7:28: “When Jesus had finished saying these things”.","ext_en":"Scholars often divide Matthew’s teaching into five major discourses (chapters 5–7, 10, 13, 18, 24–25). The Sermon on the Mount is the first."},{"id":"LOC-E11","frag":"願你的國降臨；願你的旨意行在地上，如同行在天上","ch":6,"v":10,"hl":[0,23],"sec":2,"diff":1,"note":"","ext":"","ctx":[{"v":9,"t":"所以，你們禱告要這樣說：我們在天上的父：願人都尊你的名為聖。"},{"v":10,"t":"願你的國降臨；願你的旨意行在地上，如同行在天上。"},{"v":11,"t":"我們日用的飲食，今日賜給我們。"}],"frag_en":"Your kingdom come, Your will be done, on earth as it is in heaven.","v_en":10,"hl_en":[0,66],"ctx_en":[{"v":9,"t":"So then, this is how you should pray: ‘Our Father in heaven, hallowed be Your name."},{"v":10,"t":"Your kingdom come, Your will be done, on earth as it is in heaven."},{"v":11,"t":"Give us this day our daily bread."}],"note_en":"","ext_en":""},{"id":"LOC-E12","frag":"雨淋，水沖，風吹，撞著那房子，房子總不倒塌","ch":7,"v":25,"hl":[0,21],"sec":2,"diff":2,"note":"登山寶訓以這個比喻作結尾。","ext":"","ctx":[{"v":24,"t":"「所以，凡聽見我這話就去行的，好比一個聰明人，把房子蓋在磐石上；"},{"v":25,"t":"雨淋，水沖，風吹，撞著那房子，房子總不倒塌，因為根基立在磐石上。"},{"v":26,"t":"凡聽見我這話不去行的，好比一個無知的人，把房子蓋在沙土上；"}],"frag_en":"The rain fell, the torrents raged, and the winds blew and beat against that house; yet it did not fall","v_en":25,"hl_en":[0,102],"ctx_en":[{"v":24,"t":"Therefore everyone who hears these words of Mine and acts on them is like a wise man who built his house on the rock."},{"v":25,"t":"The rain fell, the torrents raged, and the winds blew and beat against that house; yet it did not fall, because its foundation was on the rock."},{"v":26,"t":"But everyone who hears these words of Mine and does not act on them is like a foolish man who built his house on sand."}],"note_en":"This parable is the closing illustration of the Sermon on the Mount.","ext_en":""},{"id":"LOC-E13","frag":"主若肯，必能叫我潔淨了","ch":8,"v":2,"hl":[15,26],"sec":3,"diff":2,"note":"注意：10:8、11:5 也提到長大痲瘋的得潔淨，但那是差遣的吩咐與對約翰的回答；這件事本身在第8章。","ext":"","ctx":[{"v":1,"t":"耶穌下了山，有許多人跟著他。"},{"v":2,"t":"有一個長大痲瘋的來拜他，說：「主若肯，必能叫我潔淨了。」"},{"v":3,"t":"耶穌伸手摸他，說：「我肯，你潔淨了吧！」他的大痲瘋立刻就潔淨了。"}],"frag_en":"Lord, if You are willing, You can make me clean.","v_en":2,"hl_en":[53,101],"ctx_en":[{"v":1,"t":"When Jesus came down from the mountain, large crowds followed Him."},{"v":2,"t":"Suddenly a leper came and knelt before Him, saying, “Lord, if You are willing, You can make me clean.”"},{"v":3,"t":"Jesus reached out His hand and touched the man. “I am willing,” He said. “Be clean!” And immediately his leprosy was cleansed."}],"note_en":"Careful: 10:8 and 11:5 also mention lepers being cleansed, but those are Jesus’ instructions to the Twelve and His reply to John. This healing itself is in chapter 8.","ext_en":""},{"id":"LOC-E14","frag":"主啊，我的僕人害癱瘓病，躺在家裡，甚是疼苦","ch":8,"v":6,"hl":[1,22],"sec":3,"diff":2,"note":"","ext":"","ctx":[{"v":5,"t":"耶穌進了迦百農，有一個百夫長進前來，求他說："},{"v":6,"t":"「主啊，我的僕人害癱瘓病，躺在家裡，甚是疼苦。」"},{"v":7,"t":"耶穌說：「我去醫治他。」"}],"frag_en":"Lord, my servant lies at home, paralyzed and in terrible agony.","v_en":6,"hl_en":[1,64],"ctx_en":[{"v":5,"t":"When Jesus had entered Capernaum, a centurion came and pleaded with Him,"},{"v":6,"t":"“Lord, my servant lies at home, paralyzed and in terrible agony.”"},{"v":7,"t":"“I will go and heal him,” Jesus replied."}],"note_en":"","ext_en":""},{"id":"LOC-E15","frag":"這是怎樣的人？連風和海也聽從他了！","ch":8,"v":27,"hl":[8,25],"sec":3,"diff":2,"note":"","ext":"","ctx":[{"v":26,"t":"耶穌說：「你們這小信的人哪，為甚麼膽怯呢？」於是起來，斥責風和海，風和海就大大地平靜了。"},{"v":27,"t":"眾人希奇，說：「這是怎樣的人？連風和海也聽從他了！」"},{"v":28,"t":"耶穌既渡到那邊去，來到加大拉人的地方，就有兩個被鬼附的人從墳塋裡出來迎著他，極其凶猛，甚至沒有人能從那條路上經過。"}],"frag_en":"What kind of man is this? Even the winds and the sea obey Him!","v_en":27,"hl_en":[32,94],"ctx_en":[{"v":26,"t":"“You of little faith,” Jesus replied, “why are you so afraid?” Then He got up and rebuked the winds and the sea, and it was perfectly calm."},{"v":27,"t":"The men were amazed and asked, “What kind of man is this? Even the winds and the sea obey Him!”"},{"v":28,"t":"When Jesus arrived on the other side in the region of the Gadarenes, He was met by two demon-possessed men coming from the tombs. They were so violent that no one could pass that way."}],"note_en":"","ext_en":""},{"id":"LOC-E16","frag":"看見一個人名叫馬太，坐在稅關上","ch":9,"v":9,"hl":[9,24],"sec":3,"diff":2,"note":"10:3 的使徒名單稱他為稅吏馬太。","ext":"傳統上本書以馬太命名。","ctx":[{"v":8,"t":"眾人看見都驚奇，就歸榮耀與神，因為他將這樣的權柄賜給人。"},{"v":9,"t":"耶穌從那裡往前走，看見一個人名叫馬太，坐在稅關上，就對他說：「你跟從我來。」他就起來跟從了耶穌。"},{"v":10,"t":"耶穌在屋裡坐席的時候，有好些稅吏和罪人來，與耶穌和他的門徒一同坐席。"}],"frag_en":"He saw a man named Matthew sitting at the tax booth.","v_en":9,"hl_en":[29,81],"ctx_en":[{"v":8,"t":"When the crowds saw this, they were filled with awe and glorified God, who had given such authority to men."},{"v":9,"t":"As Jesus went on from there, He saw a man named Matthew sitting at the tax booth. “Follow Me,” He told him, and Matthew got up and followed Him."},{"v":10,"t":"Later, as Jesus was dining at Matthew’s house, many tax collectors and sinners came and ate with Him and His disciples."}],"note_en":"The list of apostles in 10:3 calls him Matthew the tax collector.","ext_en":"By tradition, this Gospel bears Matthew’s name."},{"id":"LOC-E17","frag":"我只摸他的衣裳，就必痊癒","ch":9,"v":21,"hl":[8,20],"sec":3,"diff":2,"note":"注意：14:36 也有許多病人摸耶穌的衣裳繸子，但這位婦人的事在第9章。","ext":"","ctx":[{"v":20,"t":"有一個女人，患了十二年的血漏，來到耶穌背後，摸他的衣裳繸子；"},{"v":21,"t":"因為她心裡說：「我只摸他的衣裳，就必痊癒。」"},{"v":22,"t":"耶穌轉過來，看見她，就說：「女兒，放心！你的信救了你。」從那時候，女人就痊癒了。"}],"frag_en":"If only I touch His cloak, I will be healed.","v_en":21,"hl_en":[22,66],"ctx_en":[{"v":20,"t":"Suddenly a woman who had suffered from bleeding for twelve years came up behind Him and touched the fringe of His cloak."},{"v":21,"t":"She said to herself, “If only I touch His cloak, I will be healed.”"},{"v":22,"t":"Jesus turned and saw her. “Take courage, daughter,” He said, “your faith has healed you.” And the woman was cured from that very hour."}],"note_en":"Careful: in 14:36 many sick people also reach for Jesus’ cloak, but this woman’s story is in chapter 9.","ext_en":""},{"id":"LOC-E18","frag":"給他們權柄，能趕逐污鬼，並醫治各樣的病症","ch":10,"v":1,"hl":[11,31],"sec":3,"diff":2,"note":"","ext":"五大講論的第二段。","ctx":[{"v":1,"t":"耶穌叫了十二個門徒來，給他們權柄，能趕逐污鬼，並醫治各樣的病症。"},{"v":2,"t":"這十二使徒的名：頭一個叫西門（又稱彼得），還有他兄弟安得烈，西庇太的兒子雅各和雅各的兄弟約翰，"}],"frag_en":"Jesus gave them authority over unclean spirits, so that they could drive them out and heal every disease and sickness.","v_en":1,"hl_en":[41,159],"ctx_en":[{"v":1,"t":"And calling His twelve disciples to Him, Jesus gave them authority over unclean spirits, so that they could drive them out and heal every disease and sickness."},{"v":2,"t":"These are the names of the twelve apostles: first Simon, called Peter, and his brother Andrew; James son of Zebedee, and his brother John;"}],"note_en":"","ext_en":"The second of the five major discourses."},{"id":"LOC-E19","frag":"那將要來的是你嗎？還是我們等候別人呢","ch":11,"v":3,"hl":[5,23],"sec":4,"diff":3,"note":"","ext":"","ctx":[{"v":2,"t":"約翰在監裡聽見基督所做的事，就打發兩個門徒去，"},{"v":3,"t":"問他說：「那將要來的是你嗎？還是我們等候別人呢？」"},{"v":4,"t":"耶穌回答說：「你們去，把所聽見、所看見的事告訴約翰。"}],"frag_en":"Are You the One who was to come, or should we look for someone else?","v_en":3,"hl_en":[13,81],"ctx_en":[{"v":2,"t":"Meanwhile John heard in prison about the works of Christ, and he sent his disciples"},{"v":3,"t":"to ask Him, “Are You the One who was to come, or should we look for someone else?”"},{"v":4,"t":"Jesus replied, “Go back and report to John what you hear and see:"}],"note_en":"","ext_en":""},{"id":"LOC-E20","frag":"他的門徒餓了，就掐起麥穗來吃","ch":12,"v":1,"hl":[15,29],"sec":4,"diff":3,"note":"","ext":"","ctx":[{"v":1,"t":"那時，耶穌在安息日從麥地經過。他的門徒餓了，就掐起麥穗來吃。"},{"v":2,"t":"法利賽人看見，就對耶穌說：「看哪，你的門徒做安息日不可做的事了！」"}],"frag_en":"His disciples were hungry and began to pick the heads of grain and eat them.","v_en":1,"hl_en":[64,140],"ctx_en":[{"v":1,"t":"At that time Jesus went through the grainfields on the Sabbath. His disciples were hungry and began to pick the heads of grain and eat them."},{"v":2,"t":"When the Pharisees saw this, they said to Him, “Look, Your disciples are doing what is unlawful on the Sabbath.”"}],"note_en":"","ext_en":""},{"id":"LOC-E21","frag":"有一個撒種的出去撒種","ch":13,"v":3,"hl":[16,26],"sec":4,"diff":1,"note":"第13章集中記載天國的比喻。","ext":"五大講論的第三段。","ctx":[{"v":2,"t":"有許多人到他那裡聚集，他只得上船坐下，眾人都站在岸上。"},{"v":3,"t":"他用比喻對他們講許多道理，說：「有一個撒種的出去撒種；"},{"v":4,"t":"撒的時候，有落在路旁的，飛鳥來吃盡了；"}],"frag_en":"A farmer went out to sow his seed.","v_en":3,"hl_en":[51,85],"ctx_en":[{"v":2,"t":"Such large crowds gathered around Him that He got into a boat and sat down, while all the people stood on the shore."},{"v":3,"t":"And He told them many things in parables, saying, “A farmer went out to sow his seed."},{"v":4,"t":"And as he was sowing, some seed fell along the path, and the birds came and devoured it."}],"note_en":"Chapter 13 brings together many of the parables about the kingdom of heaven.","ext_en":"The third of the five major discourses."},{"id":"LOC-E22","frag":"天國好像一粒芥菜種","ch":13,"v":31,"hl":[12,21],"sec":4,"diff":2,"note":"注意：17:20 耶穌也以芥菜種比喻信心，但天國比喻在第13章。","ext":"","ctx":[{"v":30,"t":"容這兩樣一齊長，等著收割。當收割的時候，我要對收割的人說，先將稗子薅出來，捆成捆，留著燒；惟有麥子要收在倉裡。』」"},{"v":31,"t":"他又設個比喻對他們說：「天國好像一粒芥菜種，有人拿去種在田裡。"},{"v":32,"t":"這原是百種裡最小的，等到長起來，卻比各樣的菜都大，且成了樹，天上的飛鳥來宿在它的枝上。」"}],"frag_en":"The kingdom of heaven is like a mustard seed that a man planted in his field.","v_en":31,"hl_en":[37,114],"ctx_en":[{"v":30,"t":"Let both grow together until the harvest. At that time I will tell the harvesters: First collect the weeds and tie them in bundles to be burned; then gather the wheat into my barn.’”"},{"v":31,"t":"He put before them another parable: “The kingdom of heaven is like a mustard seed that a man planted in his field."},{"v":32,"t":"Although it is the smallest of all seeds, yet it grows into the largest of garden plants and becomes a tree, so that the birds of the air come and nest in its branches.”"}],"note_en":"Careful: in 17:20 Jesus also uses a mustard seed as a picture of faith, but the kingdom parable is in chapter 13.","ext_en":""},{"id":"LOC-E23","frag":"把頭放在盤子裡，拿來給了女子","ch":14,"v":11,"hl":[0,14],"sec":5,"diff":2,"note":"","ext":"","ctx":[{"v":10,"t":"於是打發人去，在監裡斬了約翰，"},{"v":11,"t":"把頭放在盤子裡，拿來給了女子；女子拿去給她母親。"},{"v":12,"t":"約翰的門徒來，把屍首領去埋葬了，就去告訴耶穌。"}],"frag_en":"John’s head was brought in on a platter and presented to the girl","v_en":11,"hl_en":[0,65],"ctx_en":[{"v":10,"t":"and sent to have John beheaded in the prison."},{"v":11,"t":"John’s head was brought in on a platter and presented to the girl, who carried it to her mother."},{"v":12,"t":"Then John’s disciples came and took his body and buried it. And they went and informed Jesus."}],"note_en":"","ext_en":""},{"id":"LOC-E24","frag":"吃的人，除了婦女孩子，約有五千","ch":14,"v":21,"hl":[0,15],"sec":5,"diff":1,"note":"注意：第15章另有七個餅餵飽四千人；16:9 耶穌回顧此事，但事件本身在第14章。","ext":"","ctx":[{"v":20,"t":"他們都吃，並且吃飽了；把剩下的零碎收拾起來，裝滿了十二個籃子。"},{"v":21,"t":"吃的人，除了婦女孩子，約有五千。"},{"v":22,"t":"耶穌隨即催門徒上船，先渡到那邊去，等他叫眾人散開。"}],"frag_en":"About five thousand men were fed, in addition to women and children.","v_en":21,"hl_en":[0,68],"ctx_en":[{"v":20,"t":"They all ate and were satisfied, and the disciples picked up twelve basketfuls of broken pieces that were left over."},{"v":21,"t":"About five thousand men were fed, in addition to women and children."},{"v":22,"t":"Immediately Jesus made the disciples get into the boat and go on ahead of Him to the other side, while He dismissed the crowds."}],"note_en":"Careful: chapter 15 has a second feeding, with seven loaves and four thousand men. Jesus recalls this miracle in 16:9, but the event itself is in chapter 14.","ext_en":""},{"id":"LOC-E25","frag":"門徒看見他在海面上走，就驚慌了","ch":14,"v":26,"hl":[0,15],"sec":5,"diff":2,"note":"","ext":"","ctx":[{"v":25,"t":"夜裡四更天，耶穌在海面上走，往門徒那裡去。"},{"v":26,"t":"門徒看見他在海面上走，就驚慌了，說：「是個鬼怪！」便害怕，喊叫起來。"},{"v":27,"t":"耶穌連忙對他們說：「你們放心，是我，不要怕！」"}],"frag_en":"When the disciples saw Him walking on the sea, they were terrified.","v_en":26,"hl_en":[0,67],"ctx_en":[{"v":25,"t":"During the fourth watch of the night, Jesus went out to them, walking on the sea."},{"v":26,"t":"When the disciples saw Him walking on the sea, they were terrified. “It’s a ghost!” they said, and cried out in fear."},{"v":27,"t":"But Jesus spoke up at once: “Take courage! It is I. Do not be afraid.”"}],"note_en":"","ext_en":""},{"id":"LOC-E26","frag":"主啊，大衛的子孫，可憐我！我女兒被鬼附得甚苦","ch":15,"v":22,"hl":[20,42],"sec":5,"diff":3,"note":"","ext":"","ctx":[{"v":21,"t":"耶穌離開那裡，退到泰爾、西頓的境內去。"},{"v":22,"t":"有一個迦南婦人，從那地方出來，喊著說：「主啊，大衛的子孫，可憐我！我女兒被鬼附得甚苦。」"},{"v":23,"t":"耶穌卻一言不答。門徒進前來，求他說：「這婦人在我們後頭喊叫，請打發她走吧。」"}],"frag_en":"Lord, Son of David, have mercy on me! My daughter is miserably possessed by a demon.","v_en":22,"hl_en":[65,149],"ctx_en":[{"v":21,"t":"Leaving that place, Jesus withdrew to the district of Tyre and Sidon."},{"v":22,"t":"And a Canaanite woman from that region came to Him, crying out, “Lord, Son of David, have mercy on me! My daughter is miserably possessed by a demon.”"},{"v":23,"t":"But Jesus did not answer a word. So His disciples came and urged Him, “Send her away, for she keeps crying out after us.”"}],"note_en":"","ext_en":""},{"id":"LOC-E27","frag":"吃的人，除了婦女孩子，共有四千","ch":15,"v":38,"hl":[0,15],"sec":5,"diff":3,"note":"注意：第14章是五餅二魚餵飽五千人；16:10 耶穌回顧此事，但事件本身在第15章。","ext":"","ctx":[{"v":37,"t":"眾人都吃，並且吃飽了，收拾剩下的零碎，裝滿了七個筐子。"},{"v":38,"t":"吃的人，除了婦女孩子，共有四千。"},{"v":39,"t":"耶穌叫眾人散去，就上船，來到馬加丹的境界。"}],"frag_en":"A total of four thousand men were fed, in addition to women and children.","v_en":38,"hl_en":[0,73],"ctx_en":[{"v":37,"t":"They all ate and were satisfied, and the disciples picked up seven basketfuls of broken pieces that were left over."},{"v":38,"t":"A total of four thousand men were fed, in addition to women and children."},{"v":39,"t":"After Jesus had dismissed the crowds, He got into the boat and went to the region of Magadan."}],"note_en":"Careful: chapter 14 has the feeding of five thousand with five loaves and two fish. Jesus recalls this miracle in 16:10, but the event itself is in chapter 15.","ext_en":""},{"id":"LOC-E28","frag":"你是基督，是永生神的兒子","ch":16,"v":16,"hl":[10,22],"sec":5,"diff":2,"note":"16:21 起，耶穌開始向門徒說明自己將要受苦、被殺並復活。","ext":"常被視為全書的轉折點。","ctx":[{"v":15,"t":"耶穌說：「你們說我是誰？」"},{"v":16,"t":"西門•彼得回答說：「你是基督，是永生神的兒子。」"},{"v":17,"t":"耶穌對他說：「西門•巴•約拿，你是有福的！因為這不是屬血肉的指示你的，乃是我在天上的父指示的。"}],"frag_en":"You are the Christ, the Son of the living God.","v_en":16,"hl_en":[23,69],"ctx_en":[{"v":15,"t":"“But what about you?” Jesus asked. “Who do you say I am?”"},{"v":16,"t":"Simon Peter answered, “You are the Christ, the Son of the living God.”"},{"v":17,"t":"Jesus replied, “Blessed are you, Simon son of Jonah! For this was not revealed to you by flesh and blood, but by My Father in heaven."}],"note_en":"Starting at 16:21, Jesus tells His disciples openly about His coming suffering, death, and resurrection.","ext_en":"Often seen as the turning point of the whole book."},{"id":"LOC-E29","frag":"臉面明亮如日頭，衣裳潔白如光","ch":17,"v":2,"hl":[11,25],"sec":5,"diff":2,"note":"","ext":"","ctx":[{"v":1,"t":"過了六天，耶穌帶著彼得、雅各，和雅各的兄弟約翰，暗暗地上了高山，"},{"v":2,"t":"就在他們面前變了形像，臉面明亮如日頭，衣裳潔白如光。"},{"v":3,"t":"忽然，有摩西、以利亞向他們顯現，同耶穌說話。"}],"frag_en":"His face shone like the sun, and His clothes became as white as the light.","v_en":2,"hl_en":[39,113],"ctx_en":[{"v":1,"t":"After six days Jesus took with Him Peter, James, and John the brother of James, and led them up a high mountain by themselves."},{"v":2,"t":"There He was transfigured before them. His face shone like the sun, and His clothes became as white as the light."},{"v":3,"t":"Suddenly Moses and Elijah appeared before them, talking with Jesus."}],"note_en":"","ext_en":""},{"id":"LOC-E30","frag":"不是到七次，乃是到七十個七次","ch":18,"v":22,"hl":[10,24],"sec":5,"diff":2,"note":"","ext":"五大講論的第四段。","ctx":[{"v":21,"t":"那時，彼得進前來，對耶穌說：「主啊，我弟兄得罪我，我當饒恕他幾次呢？到七次可以嗎？」"},{"v":22,"t":"耶穌說：「我對你說，不是到七次，乃是到七十個七次。"},{"v":23,"t":"天國好像一個王要和他僕人算帳。"}],"frag_en":"not just seven times, but seventy-seven times!","v_en":22,"hl_en":[29,75],"ctx_en":[{"v":21,"t":"Then Peter came to Jesus and asked, “Lord, how many times shall I forgive my brother who sins against me? Up to seven times?”"},{"v":22,"t":"Jesus answered, “I tell you, not just seven times, but seventy-seven times!"},{"v":23,"t":"Because of this, the kingdom of heaven is like a king who wanted to settle accounts with his servants."}],"note_en":"","ext_en":"The fourth of the five major discourses.","td":1},{"id":"LOC-E31","frag":"那少年人聽見這話，就憂憂愁愁地走了","ch":19,"v":22,"hl":[0,17],"sec":6,"diff":2,"note":"","ext":"","ctx":[{"v":21,"t":"耶穌說：「你若願意作完全人，可去變賣你所有的，分給窮人，就必有財寶在天上；你還要來跟從我。」"},{"v":22,"t":"那少年人聽見這話，就憂憂愁愁地走了，因為他的產業很多。"},{"v":23,"t":"耶穌對門徒說：「我實在告訴你們，財主進天國是難的。"}],"frag_en":"When the young man heard this, he went away in sorrow","v_en":22,"hl_en":[0,53],"ctx_en":[{"v":21,"t":"Jesus told him, “If you want to be perfect, go, sell your possessions and give to the poor, and you will have treasure in heaven. Then come, follow Me.”"},{"v":22,"t":"When the young man heard this, he went away in sorrow, because he had great wealth."},{"v":23,"t":"Then Jesus said to His disciples, “Truly I tell you, it is hard for a rich man to enter the kingdom of heaven."}],"note_en":"","ext_en":""},{"id":"LOC-E32","frag":"和工人講定一天一錢銀子","ch":20,"v":2,"hl":[0,11],"sec":6,"diff":3,"note":"","ext":"","ctx":[{"v":1,"t":"「因為天國好像家主清早去雇人進他的葡萄園做工，"},{"v":2,"t":"和工人講定一天一錢銀子，就打發他們進葡萄園去。"},{"v":3,"t":"約在巳初出去，看見市上還有閒站的人，"}],"frag_en":"He agreed to pay them a denarius for the day and sent them into his vineyard.","v_en":2,"hl_en":[0,77],"ctx_en":[{"v":1,"t":"“For the kingdom of heaven is like a landowner who went out early in the morning to hire workers for his vineyard."},{"v":2,"t":"He agreed to pay them a denarius for the day and sent them into his vineyard."},{"v":3,"t":"About the third hour he went out and saw others standing in the marketplace doing nothing."}],"note_en":"","ext_en":""},{"id":"LOC-E33","frag":"眾人多半把衣服鋪在路上","ch":21,"v":8,"hl":[0,11],"sec":6,"diff":1,"note":"","ext":"","ctx":[{"v":7,"t":"牽了驢和驢駒來，把自己的衣服搭在上面，耶穌就騎上。"},{"v":8,"t":"眾人多半把衣服鋪在路上；還有人砍下樹枝來鋪在路上。"},{"v":9,"t":"前行後隨的眾人喊著說：和散那（原有求救的意思，在此是稱頌的話）歸於大衛的子孫！奉主名來的是應當稱頌的！高高在上和散那！"}],"frag_en":"A massive crowd spread their cloaks on the road","v_en":8,"hl_en":[0,47],"ctx_en":[{"v":7,"t":"They brought the donkey and the colt and laid their cloaks on them, and Jesus sat on them."},{"v":8,"t":"A massive crowd spread their cloaks on the road, while others cut branches from the trees and spread them on the road."},{"v":9,"t":"The crowds that went ahead of Him and those that followed were shouting: “Hosanna to the Son of David!” “Blessed is He who comes in the name of the Lord!” “Hosanna in the highest!”"}],"note_en":"","ext_en":"","td":1},{"id":"LOC-E34","frag":"我的殿必稱為禱告的殿，你們倒使它成為賊窩了","ch":21,"v":13,"hl":[12,33],"sec":6,"diff":2,"note":"","ext":"","ctx":[{"v":12,"t":"耶穌進了神的殿，趕出殿裡一切做買賣的人，推倒兌換銀錢之人的桌子，和賣鴿子之人的凳子，"},{"v":13,"t":"對他們說：「經上記著說：我的殿必稱為禱告的殿，你們倒使它成為賊窩了。」"},{"v":14,"t":"在殿裡有瞎子、瘸子到耶穌跟前，他就治好了他們。"}],"frag_en":"‘My house will be called a house of prayer.’ But you are making it ‘a den of robbers.’","v_en":13,"hl_en":[41,127],"ctx_en":[{"v":12,"t":"Then Jesus entered the temple courts and drove out all who were buying and selling there. He overturned the tables of the money changers and the seats of those selling doves."},{"v":13,"t":"And He declared to them, “It is written: ‘My house will be called a house of prayer.’ But you are making it ‘a den of robbers.’”"},{"v":14,"t":"The blind and the lame came to Him at the temple, and He healed them."}],"note_en":"","ext_en":""},{"id":"LOC-E35","frag":"凱撒的物當歸給凱撒；神的物當歸給神","ch":22,"v":21,"hl":[19,36],"sec":6,"diff":2,"note":"","ext":"","ctx":[{"v":20,"t":"耶穌說：「這像和這號是誰的？」"},{"v":21,"t":"他們說：「是凱撒的。」耶穌說：「這樣，凱撒的物當歸給凱撒；神的物當歸給神。」"},{"v":22,"t":"他們聽見就希奇，離開他走了。"}],"frag_en":"Give to Caesar what is Caesar’s, and to God what is God’s.","v_en":21,"hl_en":[48,106],"ctx_en":[{"v":20,"t":"“Whose image is this,” He asked, “and whose inscription?”"},{"v":21,"t":"“Caesar’s,” they answered. So Jesus told them, “Give to Caesar what is Caesar’s, and to God what is God’s.”"},{"v":22,"t":"And when they heard this, they were amazed. So they left Him and went away."}],"note_en":"","ext_en":""},{"id":"LOC-E36","frag":"你要盡心、盡性、盡意愛主─你的神","ch":22,"v":37,"hl":[7,23],"sec":6,"diff":2,"note":"","ext":"","ctx":[{"v":36,"t":"「夫子，律法上的誡命，哪一條是最大的呢？」"},{"v":37,"t":"耶穌對他說：「你要盡心、盡性、盡意愛主─你的神。"},{"v":38,"t":"這是誡命中的第一，且是最大的。"}],"frag_en":"Love the Lord your God with all your heart and with all your soul and with all your mind.","v_en":37,"hl_en":[18,107],"ctx_en":[{"v":36,"t":"“Teacher, which commandment is the greatest in the Law?”"},{"v":37,"t":"Jesus declared, “‘Love the Lord your God with all your heart and with all your soul and with all your mind.’"},{"v":38,"t":"This is the first and greatest commandment."}],"note_en":"","ext_en":""},{"id":"LOC-E37","frag":"蠓蟲你們就濾出來，駱駝你們倒吞下去","ch":23,"v":24,"hl":[9,26],"sec":6,"diff":2,"note":"23:14 在和合本中是有古卷加的異文。","ext":"","ctx":[{"v":23,"t":"「你們這假冒為善的文士和法利賽人有禍了！因為你們將薄荷、茴香、芹菜，獻上十分之一，那律法上更重的事，就是公義、憐憫、信實，反倒不行了。這更重的是你們當行的；那也是不可不行的。"},{"v":24,"t":"你們這瞎眼領路的，蠓蟲你們就濾出來，駱駝你們倒吞下去。"},{"v":25,"t":"「你們這假冒為善的文士和法利賽人有禍了！因為你們洗淨杯盤的外面，裡面卻盛滿了勒索和放蕩。"}],"frag_en":"You strain out a gnat but swallow a camel.","v_en":24,"hl_en":[18,60],"ctx_en":[{"v":23,"t":"Woe to you, scribes and Pharisees, you hypocrites! You pay tithes of mint, dill, and cumin. But you have disregarded the weightier matters of the law: justice, mercy, and faithfulness. You should have practiced the latter, without neglecting the former."},{"v":24,"t":"You blind guides! You strain out a gnat but swallow a camel."},{"v":25,"t":"Woe to you, scribes and Pharisees, you hypocrites! You clean the outside of the cup and dish, but inside they are full of greed and self-indulgence."}],"note_en":"Verse 23:14 is not in the BSB text; it appears only in some manuscripts.","ext_en":""},{"id":"LOC-E38","frag":"天國好比十個童女拿著燈出去迎接新郎","ch":25,"v":1,"hl":[4,21],"sec":6,"diff":2,"note":"","ext":"24–25章是五大講論的第五段，講末世與預備。","ctx":[{"v":1,"t":"「那時，天國好比十個童女拿著燈出去迎接新郎。"},{"v":2,"t":"其中有五個是愚拙的，五個是聰明的。"}],"frag_en":"The foolish ones took their lamps but did not take along any extra oil.","v_en":3,"hl_en":[0,71],"ctx_en":[{"v":3,"t":"The foolish ones took their lamps but did not take along any extra oil."}],"note_en":"","ext_en":"Chapters 24–25 form the fifth major discourse, on the last days and being prepared."},{"id":"LOC-E39","frag":"你交給我五千銀子","ch":25,"v":20,"hl":[24,32],"sec":6,"diff":2,"note":"","ext":"","ctx":[{"v":19,"t":"過了許久，那些僕人的主人來了，和他們算帳。"},{"v":20,"t":"那領五千銀子的又帶著那另外的五千來，說：『主啊，你交給我五千銀子。請看，我又賺了五千。』"},{"v":21,"t":"主人說：『好，你這又良善又忠心的僕人，你在不多的事上有忠心，我要把許多事派你管理；可以進來享受你主人的快樂。』"}],"frag_en":"you entrusted me with five talents.","v_en":20,"hl_en":[96,131],"ctx_en":[{"v":19,"t":"After a long time the master of those servants returned to settle accounts with them."},{"v":20,"t":"The servant who had received the five talents came and presented five more. ‘Master,’ he said, ‘you entrusted me with five talents. See, I have gained five more.’"},{"v":21,"t":"His master replied, ‘Well done, good and faithful servant! You have been faithful with a few things; I will put you in charge of many things. Enter into the joy of your master!’"}],"note_en":"","ext_en":"","td":1},{"id":"LOC-E40","frag":"這些事你們既做在我這弟兄中一個最小的身上","ch":25,"v":40,"hl":[15,35],"sec":6,"diff":2,"note":"","ext":"","ctx":[{"v":39,"t":"又甚麼時候見你病了，或是在監裡，來看你呢？』"},{"v":40,"t":"王要回答說：『我實在告訴你們，這些事你們既做在我這弟兄中一個最小的身上，就是做在我身上了。』"},{"v":41,"t":"王又要向那左邊的說：『你們這被咒詛的人，離開我！進入那為魔鬼和他的使者所預備的永火裡去！"}],"frag_en":"whatever you did for one of the least of these brothers of Mine, you did for Me.","v_en":40,"hl_en":[44,124],"ctx_en":[{"v":39,"t":"When did we see You sick or in prison and visit You?’"},{"v":40,"t":"And the King will reply, ‘Truly I tell you, whatever you did for one of the least of these brothers of Mine, you did for Me.’"},{"v":41,"t":"Then He will say to those on His left, ‘Depart from Me, you who are cursed, into the eternal fire prepared for the devil and his angels."}],"note_en":"","ext_en":""},{"id":"LOC-E41","frag":"有一個女人拿著一玉瓶極貴的香膏來","ch":26,"v":7,"hl":[0,16],"sec":7,"diff":3,"note":"","ext":"","ctx":[{"v":6,"t":"耶穌在伯大尼長大痲瘋的西門家裡，"},{"v":7,"t":"有一個女人拿著一玉瓶極貴的香膏來，趁耶穌坐席的時候，澆在他的頭上。"},{"v":8,"t":"門徒看見就很不喜悅，說：「何用這樣的枉費呢！"}],"frag_en":"a woman came to Him with an alabaster jar of expensive perfume","v_en":7,"hl_en":[0,62],"ctx_en":[{"v":6,"t":"While Jesus was in Bethany in the home of Simon the Leper,"},{"v":7,"t":"a woman came to Him with an alabaster jar of expensive perfume, which she poured on His head as He reclined at the table."},{"v":8,"t":"When the disciples saw this, they were indignant and asked, “Why this waste?"}],"note_en":"","ext_en":""},{"id":"LOC-E42","frag":"我把他交給你們，你們願意給我多少錢","ch":26,"v":15,"hl":[1,18],"sec":7,"diff":1,"note":"","ext":"","ctx":[{"v":14,"t":"當下，十二門徒裡有一個稱為加略人猶大的，去見祭司長，說："},{"v":15,"t":"「我把他交給你們，你們願意給我多少錢？」他們就給了他三十塊錢。"},{"v":16,"t":"從那時候，他就找機會要把耶穌交給他們。"}],"frag_en":"What are you willing to give me if I hand Him over to you?","v_en":15,"hl_en":[12,70],"ctx_en":[{"v":14,"t":"Then one of the Twelve, the one called Judas Iscariot, went to the chief priests"},{"v":15,"t":"and asked, “What are you willing to give me if I hand Him over to you?” And they set out for him thirty pieces of silver."},{"v":16,"t":"So from then on Judas looked for an opportunity to betray Jesus."}],"note_en":"","ext_en":""},{"id":"LOC-E43","frag":"你們拿著吃，這是我的身體","ch":26,"v":26,"hl":[29,41],"sec":7,"diff":1,"note":"","ext":"","ctx":[{"v":25,"t":"賣耶穌的猶大問他說：「拉比，是我嗎？」耶穌說：「你說的是。」"},{"v":26,"t":"他們吃的時候，耶穌拿起餅來，祝福，就擘開，遞給門徒，說：「你們拿著吃，這是我的身體」；"},{"v":27,"t":"又拿起杯來，祝謝了，遞給他們，說：「你們都喝這個；"}],"frag_en":"Take and eat; this is My body.","v_en":26,"hl_en":[112,142],"ctx_en":[{"v":25,"t":"Then Judas, who would betray Him, said, “Surely not I, Rabbi?” Jesus answered, “You have said it yourself.”"},{"v":26,"t":"While they were eating, Jesus took bread, spoke a blessing and broke it, and gave it to the disciples, saying, “Take and eat; this is My body.”"},{"v":27,"t":"Then He took the cup, gave thanks, and gave it to them, saying, “Drink from it, all of you."}],"note_en":"","ext_en":""},{"id":"LOC-E44","frag":"你們坐在這裡，等我到那邊去禱告","ch":26,"v":36,"hl":[26,41],"sec":7,"diff":1,"note":"","ext":"","ctx":[{"v":35,"t":"彼得說：「我就是必須和你同死，也總不能不認你。」眾門徒都是這樣說。"},{"v":36,"t":"耶穌同門徒來到一個地方，名叫客西馬尼，就對他們說：「你們坐在這裡，等我到那邊去禱告。」"},{"v":37,"t":"於是帶著彼得和西庇太的兩個兒子同去，就憂愁起來，極其難過，"}],"frag_en":"Sit here while I go over there and pray.","v_en":36,"hl_en":[92,132],"ctx_en":[{"v":35,"t":"Peter replied, “Even if I have to die with You, I will never deny You.” And all the other disciples said the same thing."},{"v":36,"t":"At that time Jesus went with His disciples to a place called Gethsemane, and He told them, “Sit here while I go over there and pray.”"},{"v":37,"t":"He took with Him Peter and the two sons of Zebedee and began to be sorrowful and deeply distressed."}],"note_en":"","ext_en":""},{"id":"LOC-E45","frag":"立時，雞就叫了","ch":26,"v":74,"hl":[20,27],"sec":7,"diff":1,"note":"","ext":"","ctx":[{"v":73,"t":"過了不多的時候，旁邊站著的人前來，對彼得說：「你真是他們一黨的，你的口音把你露出來了。」"},{"v":74,"t":"彼得就發咒起誓地說：「我不認得那個人。」立時，雞就叫了。"},{"v":75,"t":"彼得想起耶穌所說的話：「雞叫以先，你要三次不認我。」他就出去痛哭。"}],"frag_en":"And immediately a rooster crowed.","v_en":74,"hl_en":[70,103],"ctx_en":[{"v":73,"t":"After a little while, those standing nearby came up to Peter. “Surely you are one of them,” they said, “for your accent gives you away.”"},{"v":74,"t":"At that he began to curse and swear to them, “I do not know the man!” And immediately a rooster crowed."},{"v":75,"t":"Then Peter remembered the word that Jesus had spoken: “Before the rooster crows, you will deny Me three times.” And he went outside and wept bitterly."}],"note_en":"","ext_en":""},{"id":"LOC-E46","frag":"猶大就把那銀錢丟在殿裡，出去吊死了","ch":27,"v":5,"hl":[0,17],"sec":7,"diff":2,"note":"","ext":"","ctx":[{"v":4,"t":"「我賣了無辜之人的血是有罪了。」他們說：「那與我們有甚麼相干？你自己承當吧！」"},{"v":5,"t":"猶大就把那銀錢丟在殿裡，出去吊死了。"},{"v":6,"t":"祭司長拾起銀錢來，說：「這是血價，不可放在庫裡。」"}],"frag_en":"So Judas threw the silver into the temple and left. Then he went away and hanged himself.","v_en":5,"hl_en":[0,89],"ctx_en":[{"v":4,"t":"“I have sinned by betraying innocent blood,” he said. “What is that to us?” they replied. “You bear the responsibility.”"},{"v":5,"t":"So Judas threw the silver into the temple and left. Then he went away and hanged himself."},{"v":6,"t":"The chief priests picked up the pieces of silver and said, “It is unlawful to put this into the treasury, since it is blood money.”"}],"note_en":"","ext_en":""},{"id":"LOC-E47","frag":"流這義人的血，罪不在我，你們承當吧","ch":27,"v":24,"hl":[30,47],"sec":7,"diff":2,"note":"","ext":"","ctx":[{"v":23,"t":"巡撫說：「為甚麼呢？他做了甚麼惡事呢？」他們便極力地喊著說：「把他釘十字架！」"},{"v":24,"t":"彼拉多見說也無濟於事，反要生亂，就拿水在眾人面前洗手，說：「流這義人的血，罪不在我，你們承當吧。」"},{"v":25,"t":"眾人都回答說：「他的血歸到我們和我們的子孫身上。」"}],"frag_en":"he took water and washed his hands before the crowd.","v_en":24,"hl_en":[93,145],"ctx_en":[{"v":23,"t":"“Why?” asked Pilate. “What evil has He done?” But they shouted all the louder, “Crucify Him!”"},{"v":24,"t":"When Pilate saw that he was accomplishing nothing, but that instead a riot was breaking out, he took water and washed his hands before the crowd. “I am innocent of this man’s blood,” he said. “You bear the responsibility.”"},{"v":25,"t":"All the people answered, “His blood be on us and on our children!”"}],"note_en":"","ext_en":""},{"id":"LOC-E48","frag":"他們既將他釘在十字架上，就拈鬮分他的衣服","ch":27,"v":35,"hl":[0,20],"sec":7,"diff":1,"note":"","ext":"","ctx":[{"v":34,"t":"兵丁拿苦膽調和的酒給耶穌喝。他嘗了，就不肯喝。"},{"v":35,"t":"他們既將他釘在十字架上，就拈鬮分他的衣服，"},{"v":36,"t":"又坐在那裡看守他。"}],"frag_en":"When they had crucified Him, they divided up His garments by casting lots.","v_en":35,"hl_en":[0,74],"ctx_en":[{"v":34,"t":"they offered Him wine to drink, mixed with gall; but after tasting it, He refused to drink it."},{"v":35,"t":"When they had crucified Him, they divided up His garments by casting lots."},{"v":36,"t":"And sitting down, they kept watch over Him there."}],"note_en":"","ext_en":""},{"id":"LOC-E49","frag":"忽然，殿裡的幔子從上到下裂為兩半","ch":27,"v":51,"hl":[0,16],"sec":7,"diff":2,"note":"","ext":"","ctx":[{"v":50,"t":"耶穌又大聲喊叫，氣就斷了。"},{"v":51,"t":"忽然，殿裡的幔子從上到下裂為兩半，地也震動，磐石也崩裂，"},{"v":52,"t":"墳墓也開了，已睡聖徒的身體多有起來的。"}],"frag_en":"At that moment the veil of the temple was torn in two from top to bottom.","v_en":51,"hl_en":[0,73],"ctx_en":[{"v":50,"t":"When Jesus had cried out again in a loud voice, He yielded up His spirit."},{"v":51,"t":"At that moment the veil of the temple was torn in two from top to bottom. The earth quaked and the rocks were split."},{"v":52,"t":"The tombs broke open, and the bodies of many saints who had fallen asleep were raised."}],"note_en":"","ext_en":""},{"id":"LOC-E50","frag":"他不在這裡，照他所說的，已經復活了","ch":28,"v":6,"hl":[0,17],"sec":7,"diff":1,"note":"","ext":"","ctx":[{"v":5,"t":"天使對婦女說：「不要害怕！我知道你們是尋找那釘十字架的耶穌。"},{"v":6,"t":"他不在這裡，照他所說的，已經復活了。你們來看安放主的地方。"},{"v":7,"t":"快去告訴他的門徒，說他從死裡復活了，並且在你們以先往加利利去，在那裡你們要見他。看哪，我已經告訴你們了。」"}],"frag_en":"He is not here; He has risen, just as He said!","v_en":6,"hl_en":[0,46],"ctx_en":[{"v":5,"t":"But the angel said to the women, “Do not be afraid, for I know that you are looking for Jesus, who was crucified."},{"v":6,"t":"He is not here; He has risen, just as He said! Come, see the place where He lay."},{"v":7,"t":"Then go quickly and tell His disciples, ‘He has risen from the dead and is going ahead of you into Galilee. There you will see Him.’ See, I have told you.”"}],"note_en":"","ext_en":""},{"id":"LOC-E51","frag":"所以，你們要去，使萬民作我的門徒","ch":28,"v":19,"hl":[0,16],"sec":7,"diff":1,"note":"全書以大使命結束。","ext":"","ctx":[{"v":18,"t":"耶穌進前來，對他們說：「天上地下所有的權柄都賜給我了。"},{"v":19,"t":"所以，你們要去，使萬民作我的門徒，奉父、子、聖靈的名給他們施洗（或譯：給他們施洗，歸於父、子、聖靈的名）。"},{"v":20,"t":"凡我所吩咐你們的，都教訓他們遵守，我就常與你們同在，直到世界的末了。」"}],"frag_en":"Therefore go and make disciples of all nations","v_en":19,"hl_en":[0,46],"ctx_en":[{"v":18,"t":"Then Jesus came to them and said, “All authority in heaven and on earth has been given to Me."},{"v":19,"t":"Therefore go and make disciples of all nations, baptizing them in the name of the Father, and of the Son, and of the Holy Spirit,"},{"v":20,"t":"and teaching them to obey all that I have commanded you. And surely I am with you always, even to the end of the age.”"}],"note_en":"The book closes with the Great Commission.","ext_en":""},{"id":"LOC-E52","frag":"有人打你的右臉，連左臉也轉過來由他打","ch":5,"v":39,"hl":[16,34],"sec":2,"diff":2,"note":"","ext":"","ctx":[{"v":38,"t":"「你們聽見有話說：『以眼還眼，以牙還牙。』"},{"v":39,"t":"只是我告訴你們，不要與惡人作對。有人打你的右臉，連左臉也轉過來由他打；"},{"v":40,"t":"有人想要告你，要拿你的裡衣，連外衣也由他拿去；"}],"frag_en":"If someone slaps you on your right cheek, turn to him the other also","v_en":39,"hl_en":[45,113],"ctx_en":[{"v":38,"t":"You have heard that it was said, ‘Eye for eye and tooth for tooth.’"},{"v":39,"t":"But I tell you not to resist an evil person. If someone slaps you on your right cheek, turn to him the other also;"},{"v":40,"t":"if someone wants to sue you and take your tunic, let him have your cloak as well;"}],"note_en":"","ext_en":""},{"id":"LOC-E53","frag":"一個人不能事奉兩個主","ch":6,"v":24,"hl":[1,11],"sec":2,"diff":2,"note":"","ext":"","ctx":[{"v":23,"t":"你的眼睛若昏花，全身就黑暗。你裡頭的光若黑暗了，那黑暗是何等大呢！」"},{"v":24,"t":"「一個人不能事奉兩個主；不是惡這個、愛那個，就是重這個、輕那個。你們不能又事奉神，又事奉瑪門（瑪門：財利的意思）。」"},{"v":25,"t":"「所以我告訴你們，不要為生命憂慮吃甚麼，喝甚麼；為身體憂慮穿甚麼。生命不勝於飲食嗎？身體不勝於衣裳嗎？"}],"frag_en":"No one can serve two masters","v_en":24,"hl_en":[0,28],"ctx_en":[{"v":23,"t":"But if your eyes are bad, your whole body will be full of darkness. If then the light within you is darkness, how great is that darkness!"},{"v":24,"t":"No one can serve two masters: Either he will hate the one and love the other, or he will be devoted to the one and despise the other. You cannot serve both God and money."},{"v":25,"t":"Therefore I tell you, do not worry about your life, what you will eat or drink; or about your body, what you will wear. Is not life more than food, and the body more than clothes?"}],"note_en":"","ext_en":""},{"id":"LOC-E54","frag":"先去掉自己眼中的樑木","ch":7,"v":5,"hl":[9,19],"sec":2,"diff":2,"note":"","ext":"","ctx":[{"v":4,"t":"你自己眼中有樑木，怎能對你弟兄說：『容我去掉你眼中的刺』呢？"},{"v":5,"t":"你這假冒為善的人！先去掉自己眼中的樑木，然後才能看得清楚，去掉你弟兄眼中的刺。"},{"v":6,"t":"不要把聖物給狗，也不要把你們的珍珠丟在豬前，恐怕牠踐踏了珍珠，轉過來咬你們。」"}],"frag_en":"First take the beam out of your own eye","v_en":5,"hl_en":[15,54],"ctx_en":[{"v":4,"t":"How can you say to your brother, ‘Let me take the speck out of your eye,’ while there is still a beam in your own eye?"},{"v":5,"t":"You hypocrite! First take the beam out of your own eye, and then you will see clearly to remove the speck from your brother’s eye."},{"v":6,"t":"Do not give dogs what is holy; do not throw your pearls before swine. If you do, they may trample them under their feet, and then turn and tear you to pieces."}],"note_en":"","ext_en":""},{"id":"LOC-E55","frag":"我差你們去，如同羊進入狼群","ch":10,"v":16,"hl":[1,14],"sec":3,"diff":2,"note":"第10章先列出十二位使徒（10:2–4），接著是差遣他們時的教導（10:5 起）；本句是其中的吩咐。","ext":"","ctx":[{"v":15,"t":"我實在告訴你們，當審判的日子，所多瑪和蛾摩拉所受的，比那城還容易受呢！」"},{"v":16,"t":"「我差你們去，如同羊進入狼群；所以你們要靈巧像蛇，馴良像鴿子。"},{"v":17,"t":"你們要防備人；因為他們要把你們交給公會，也要在會堂裡鞭打你們，"}],"frag_en":"I am sending you out like sheep among wolves","v_en":16,"hl_en":[8,52],"ctx_en":[{"v":15,"t":"Truly I tell you, it will be more bearable for Sodom and Gomorrah on the day of judgment than for that town."},{"v":16,"t":"Behold, I am sending you out like sheep among wolves; therefore be as shrewd as snakes and as innocent as doves."},{"v":17,"t":"But beware of men; for they will hand you over to their councils and flog you in their synagogues."}],"note_en":"Chapter 10 first lists the twelve apostles (10:2–4) and then gives Jesus’ instructions for sending them out (from 10:5); this saying is part of those instructions.","ext_en":""},{"id":"LOC-E56","frag":"哥拉汛哪，你有禍了！伯賽大啊，你有禍了！","ch":11,"v":21,"hl":[1,21],"sec":4,"diff":2,"note":"耶穌曾在這些城行過許多神蹟，當地的人仍不悔改（11:20）。","ext":"","ctx":[{"v":20,"t":"耶穌在諸城中行了許多異能，那些城的人終不悔改，就在那時候責備他們，說："},{"v":21,"t":"「哥拉汛哪，你有禍了！伯賽大啊，你有禍了！因為在你們中間所行的異能，若行在泰爾、西頓，他們早已披麻蒙灰悔改了。"},{"v":22,"t":"但我告訴你們，當審判的日子，泰爾、西頓所受的，比你們還容易受呢！"}],"frag_en":"Woe to you, Chorazin! Woe to you, Bethsaida!","v_en":21,"hl_en":[1,45],"ctx_en":[{"v":20,"t":"Then Jesus began to denounce the cities in which most of His miracles had been performed, because they did not repent."},{"v":21,"t":"“Woe to you, Chorazin! Woe to you, Bethsaida! For if the miracles that were performed in you had been performed in Tyre and Sidon, they would have repented long ago in sackcloth and ashes."},{"v":22,"t":"But I tell you, it will be more bearable for Tyre and Sidon on the day of judgment than for you."}],"note_en":"Jesus had performed many miracles in these cities, yet the people did not repent (11:20).","ext_en":""},{"id":"LOC-E57","frag":"他把手一伸，手就復了原","ch":12,"v":13,"hl":[14,25],"sec":4,"diff":2,"note":"這件事之後，法利賽人便商量要除掉耶穌（12:14）。","ext":"","ctx":[{"v":12,"t":"人比羊何等貴重呢！所以，在安息日做善事是可以的。」"},{"v":13,"t":"於是對那人說：「伸出手來！」他把手一伸，手就復了原，和那隻手一樣。"},{"v":14,"t":"法利賽人出去，商議怎樣可以除滅耶穌。"}],"frag_en":"and a man with a withered hand was there.","v_en":10,"hl_en":[0,41],"ctx_en":[{"v":10,"t":"and a man with a withered hand was there. In order to accuse Jesus, they asked Him, “Is it lawful to heal on the Sabbath?”"}],"note_en":"After this, the Pharisees began scheming to get rid of Jesus (12:14).","ext_en":""},{"id":"LOC-E58","frag":"你們要謹慎，防備法利賽人和撒都該人的酵。","ch":16,"v":6,"hl":[8,28],"sec":5,"diff":2,"note":"門徒起初以為耶穌在說忘了帶餅的事，後來才明白酵是指法利賽人、撒都該人所教導的（16:12）。注意：第13章另有以麵酵比喻天國的比喻（13:33）。","ext":"","ctx":[{"v":5,"t":"門徒渡到那邊去，忘了帶餅。"},{"v":6,"t":"耶穌對他們說：「你們要謹慎，防備法利賽人和撒都該人的酵。」"},{"v":7,"t":"門徒彼此議論說：「這是因為我們沒有帶餅吧。」"}],"frag_en":"Beware of the leaven of the Pharisees and Sadducees.","v_en":6,"hl_en":[31,83],"ctx_en":[{"v":5,"t":"When they crossed to the other side, the disciples forgot to take bread."},{"v":6,"t":"“Watch out!” Jesus told them. “Beware of the leaven of the Pharisees and Sadducees.”"},{"v":7,"t":"They discussed this among themselves and concluded, “It is because we did not bring any bread.”"}],"note_en":"The disciples first thought Jesus was talking about the bread they had forgotten; later they understood He meant what the Pharisees and Sadducees taught (16:12). Careful: chapter 13 has a different parable that compares the kingdom of heaven to leaven (13:33).","ext_en":""},{"id":"LOC-E59","frag":"把先釣上來的魚拿起來，開了牠的口，必得一塊錢","ch":17,"v":27,"hl":[27,49],"sec":5,"diff":2,"note":"收丁稅的人先來問彼得（17:24）；耶穌與彼得談過納稅的事（17:25–26）後，吩咐他去釣魚。","ext":"","ctx":[{"v":26,"t":"彼得說：「是向外人。」耶穌說：「既然如此，兒子就可以免稅了。"},{"v":27,"t":"但恐怕觸犯（觸犯：原文是絆倒）他們，你且往海邊去釣魚，把先釣上來的魚拿起來，開了牠的口，必得一塊錢，可以拿去給他們，作你我的稅銀。」"}],"frag_en":"and take the first fish you catch. When you open its mouth, you will find a four-drachma coin.","v_en":27,"hl_en":[65,159],"ctx_en":[{"v":26,"t":"“From others,” Peter answered. “Then the sons are exempt,” Jesus declared."},{"v":27,"t":"“But so that we may not offend them, go to the sea, cast a hook, and take the first fish you catch. When you open its mouth, you will find a four-drachma coin. Take it and give it to them for My tax and yours.”"}],"note_en":"Collectors of the temple tax first came to Peter (17:24); after talking with Peter about the tax (17:25–26), Jesus told him to go fishing.","ext_en":""},{"id":"LOC-E60","frag":"一個人若有一百隻羊，一隻走迷了路","ch":18,"v":12,"hl":[0,16],"sec":5,"diff":2,"note":"注意：12:11 也提到羊（安息日落坑的羊），那是另一處講論；本比喻在第18章。","ext":"","ctx":[{"v":10,"t":"「你們要小心，不可輕看這小子裡的一個；我告訴你們，他們的使者在天上，常見我天父的面。（有古卷加："},{"v":11,"t":"人子來，為要拯救失喪的人。）"},{"v":12,"t":"一個人若有一百隻羊，一隻走迷了路，你們的意思如何？他豈不撇下這九十九隻，往山裡去找那隻迷路的羊嗎？"},{"v":13,"t":"若是找著了，我實在告訴你們，他為這一隻羊歡喜，比為那沒有迷路的九十九隻歡喜還大呢！"}],"frag_en":"If a man has a hundred sheep and one of them goes astray","v_en":12,"hl_en":[19,75],"ctx_en":[{"v":10,"t":"See that you do not look down on any of these little ones. For I tell you that their angels in heaven always see the face of My Father in heaven."},{"v":11,"t":""},{"v":12,"t":"What do you think? If a man has a hundred sheep and one of them goes astray, will he not leave the ninety-nine on the hills and go out to search for the one that is lost?"},{"v":13,"t":"And if he finds it, truly I tell you, he rejoices more over that one sheep than over the ninety-nine that did not go astray."}],"note_en":"Careful: 12:11 also mentions a sheep (one rescued on the Sabbath), but that is a different saying; this parable is in chapter 18.","ext_en":""},{"id":"LOC-E61","frag":"讓小孩子到我這裡來，不要禁止他們","ch":19,"v":14,"hl":[5,21],"sec":6,"diff":2,"note":"有人帶小孩子來求耶穌按手禱告，結果被門徒責備（19:13）。注意：第18章門徒問誰最大時，耶穌也以小孩子為例（18:1–5）。","ext":"","ctx":[{"v":13,"t":"那時，有人帶著小孩子來見耶穌，要耶穌給他們按手禱告，門徒就責備那些人。"},{"v":14,"t":"耶穌說：「讓小孩子到我這裡來，不要禁止他們；因為在天國的，正是這樣的人。」"},{"v":15,"t":"耶穌給他們按手，就離開那地方去了。"}],"frag_en":"Let the little children come to Me, and do not hinder them!","v_en":14,"hl_en":[17,76],"ctx_en":[{"v":13,"t":"Then the little children were brought to Jesus for Him to place His hands on them and pray for them. And the disciples rebuked those who brought them."},{"v":14,"t":"But Jesus said, “Let the little children come to Me, and do not hinder them! For the kingdom of heaven belongs to such as these.”"},{"v":15,"t":"And after He had placed His hands on them, He went on from there."}],"note_en":"People brought little children so that Jesus would lay hands on them in prayer, but the disciples scolded the people who had brought them (19:13). Careful: in chapter 18 Jesus also points to a little child, when the disciples ask who is the greatest (18:1–5).","ext_en":""},{"id":"LOC-E62","frag":"好像母雞把小雞聚集在翅膀底下","ch":23,"v":37,"hl":[50,64],"sec":6,"diff":3,"note":"第23章耶穌連番責備宗教領袖的假冒為善，最後以為耶路撒冷哀歎作結（23:37–39）。","ext":"","ctx":[{"v":36,"t":"我實在告訴你們，這一切的罪都要歸到這世代了。」"},{"v":37,"t":"「耶路撒冷啊，耶路撒冷啊，你常殺害先知，又用石頭打死那奉差遣到你這裡來的人。我多次願意聚集你的兒女，好像母雞把小雞聚集在翅膀底下，只是你們不願意。"},{"v":38,"t":"看哪，你們的家成為荒場留給你們。"}],"frag_en":"as a hen gathers her chicks under her wings","v_en":37,"hl_en":[135,178],"ctx_en":[{"v":36,"t":"Truly I tell you, all these things will come upon this generation."},{"v":37,"t":"O Jerusalem, Jerusalem, who kills the prophets and stones those sent to her, how often I have longed to gather your children together, as a hen gathers her chicks under her wings, but you were unwilling!"},{"v":38,"t":"Look, your house is left to you desolate."}],"note_en":"In chapter 23 Jesus repeatedly condemns the hypocrisy of the religious leaders, and the chapter closes with His lament over Jerusalem (23:37–39).","ext_en":""},{"id":"LOC-E63","frag":"將來在這裡沒有一塊石頭留在石頭上，不被拆毀了。","ch":24,"v":2,"hl":[27,50],"sec":6,"diff":2,"note":"接著門徒問這些事何時發生，耶穌講論末後的事（24:3 起，第24–25章）。","ext":"","ctx":[{"v":1,"t":"耶穌出了聖殿，正走的時候，門徒進前來，把殿宇指給他看。"},{"v":2,"t":"耶穌對他們說：「你們不是看見這殿宇嗎？我實在告訴你們，將來在這裡沒有一塊石頭留在石頭上，不被拆毀了。」"},{"v":3,"t":"耶穌在橄欖山上坐著，門徒暗暗地來說：「請告訴我們，甚麼時候有這些事？你降臨和世界的末了有甚麼預兆呢？」"}],"frag_en":"not one stone here will be left on another; every one will be thrown down.","v_en":2,"hl_en":[62,136],"ctx_en":[{"v":1,"t":"As Jesus left the temple and was walking away, His disciples came up to Him to point out its buildings."},{"v":2,"t":"“Do you see all these things?” He replied. “Truly I tell you, not one stone here will be left on another; every one will be thrown down.”"},{"v":3,"t":"While Jesus was sitting on the Mount of Olives, the disciples came to Him privately. “Tell us,” they said, “when will these things happen, and what will be the sign of Your coming and of the end of the age?”"}],"note_en":"Next the disciples ask when these things will happen, and Jesus speaks about the last days (from 24:3; chapters 24–25).","ext_en":""},{"id":"LOC-V01","frag":"虛心的人有福了！因為天國是他們的","ch":5,"v":3,"hl":[0,16],"sec":2,"diff":1,"note":"","ext":"","ctx":[{"v":2,"t":"他就開口教訓他們，說："},{"v":3,"t":"虛心的人有福了！因為天國是他們的。"},{"v":4,"t":"哀慟的人有福了！因為他們必得安慰。"}],"frag_en":"Blessed are the poor in spirit, for theirs is the kingdom of heaven.","v_en":3,"hl_en":[1,69],"ctx_en":[{"v":2,"t":"and He began to teach them, saying:"},{"v":3,"t":"“Blessed are the poor in spirit, for theirs is the kingdom of heaven."},{"v":4,"t":"Blessed are those who mourn, for they will be comforted."}],"note_en":"","ext_en":""},{"id":"LOC-V02","frag":"你們是世上的光","ch":5,"v":14,"hl":[0,7],"sec":2,"diff":1,"note":"","ext":"","ctx":[{"v":13,"t":"「你們是世上的鹽。鹽若失了味，怎能叫它再鹹呢？以後無用，不過丟在外面，被人踐踏了。"},{"v":14,"t":"你們是世上的光。城造在山上是不能隱藏的。"},{"v":15,"t":"人點燈，不放在斗底下，是放在燈臺上，就照亮一家的人。"}],"frag_en":"You are the light of the world.","v_en":14,"hl_en":[0,31],"ctx_en":[{"v":13,"t":"You are the salt of the earth. But if the salt loses its savor, how can it be made salty again? It is no longer good for anything, except to be thrown out and trampled by men."},{"v":14,"t":"You are the light of the world. A city on a hill cannot be hidden."},{"v":15,"t":"Neither do people light a lamp and put it under a basket. Instead, they set it on a stand, and it gives light to everyone in the house."}],"note_en":"","ext_en":""},{"id":"LOC-V03","frag":"要愛你們的仇敵，為那逼迫你們的禱告","ch":5,"v":44,"hl":[8,25],"sec":2,"diff":2,"note":"","ext":"","ctx":[{"v":43,"t":"「你們聽見有話說：『當愛你的鄰舍，恨你的仇敵。』"},{"v":44,"t":"只是我告訴你們，要愛你們的仇敵，為那逼迫你們的禱告。"},{"v":45,"t":"這樣就可以作你們天父的兒子；因為他叫日頭照好人，也照歹人；降雨給義人，也給不義的人。"}],"frag_en":"love your enemies and pray for those who persecute you","v_en":44,"hl_en":[16,70],"ctx_en":[{"v":43,"t":"You have heard that it was said, ‘Love your neighbor’ and ‘Hate your enemy.’"},{"v":44,"t":"But I tell you, love your enemies and pray for those who persecute you,"},{"v":45,"t":"that you may be sons of your Father in heaven. He causes His sun to rise on the evil and the good, and sends rain on the righteous and the unrighteous."}],"note_en":"","ext_en":""},{"id":"LOC-V04","frag":"你們要先求他的國和他的義，這些東西都要加給你們了","ch":6,"v":33,"hl":[0,24],"sec":2,"diff":1,"note":"","ext":"","ctx":[{"v":32,"t":"這都是外邦人所求的，你們需用的這一切東西，你們的天父是知道的。"},{"v":33,"t":"你們要先求他的國和他的義，這些東西都要加給你們了。"},{"v":34,"t":"所以，不要為明天憂慮，因為明天自有明天的憂慮；一天的難處一天當就夠了。」"}],"frag_en":"But seek first the kingdom of God and His righteousness, and all these things will be added unto you.","v_en":33,"hl_en":[0,101],"ctx_en":[{"v":32,"t":"For the Gentiles strive after all these things, and your heavenly Father knows that you need them."},{"v":33,"t":"But seek first the kingdom of God and His righteousness, and all these things will be added unto you."},{"v":34,"t":"Therefore do not worry about tomorrow, for tomorrow will worry about itself. Today has enough trouble of its own."}],"note_en":"","ext_en":""},{"id":"LOC-V05","frag":"你們祈求，就給你們；尋找，就尋見；叩門，就給你們開門","ch":7,"v":7,"hl":[1,27],"sec":2,"diff":1,"note":"","ext":"","ctx":[{"v":6,"t":"不要把聖物給狗，也不要把你們的珍珠丟在豬前，恐怕牠踐踏了珍珠，轉過來咬你們。」"},{"v":7,"t":"「你們祈求，就給你們；尋找，就尋見；叩門，就給你們開門。"},{"v":8,"t":"因為凡祈求的，就得著；尋找的，就尋見；叩門的，就給他開門。"}],"frag_en":"Ask, and it will be given to you; seek, and you will find","v_en":7,"hl_en":[0,57],"ctx_en":[{"v":6,"t":"Do not give dogs what is holy; do not throw your pearls before swine. If you do, they may trample them under their feet, and then turn and tear you to pieces."},{"v":7,"t":"Ask, and it will be given to you; seek, and you will find; knock, and the door will be opened to you."},{"v":8,"t":"For everyone who asks receives; he who seeks finds; and to him who knocks, the door will be opened."}],"note_en":"","ext_en":""},{"id":"LOC-V06","frag":"無論何事，你們願意人怎樣待你們，你們也要怎樣待人","ch":7,"v":12,"hl":[3,27],"sec":2,"diff":2,"note":"","ext":"常被稱為金律。","ctx":[{"v":11,"t":"你們雖然不好，尚且知道拿好東西給兒女，何況你們在天上的父，豈不更把好東西給求他的人嗎？"},{"v":12,"t":"所以，無論何事，你們願意人怎樣待你們，你們也要怎樣待人，因為這就是律法和先知的道理。」"},{"v":13,"t":"「你們要進窄門。因為引到滅亡，那門是寬的，路是大的，進去的人也多；"}],"frag_en":"In everything, then, do to others as you would have them do to you.","v_en":12,"hl_en":[0,67],"ctx_en":[{"v":11,"t":"So if you who are evil know how to give good gifts to your children, how much more will your Father in heaven give good things to those who ask Him!"},{"v":12,"t":"In everything, then, do to others as you would have them do to you. For this is the essence of the Law and the Prophets."},{"v":13,"t":"Enter through the narrow gate. For wide is the gate and broad is the way that leads to destruction, and many enter through it."}],"note_en":"","ext_en":"Often called the Golden Rule."},{"id":"LOC-V07","frag":"凡勞苦擔重擔的人可以到我這裡來，我就使你們得安息","ch":11,"v":28,"hl":[0,24],"sec":4,"diff":1,"note":"","ext":"","ctx":[{"v":27,"t":"一切所有的，都是我父交付我的；除了父，沒有人知道子；除了子和子所願意指示的，沒有人知道父。"},{"v":28,"t":"凡勞苦擔重擔的人可以到我這裡來，我就使你們得安息。"},{"v":29,"t":"我心裡柔和謙卑，你們當負我的軛，學我的樣式；這樣，你們心裡就必得享安息。"}],"frag_en":"Come to Me, all you who are weary and burdened, and I will give you rest.","v_en":28,"hl_en":[0,73],"ctx_en":[{"v":27,"t":"All things have been entrusted to Me by My Father. No one knows the Son except the Father, and no one knows the Father except the Son and those to whom the Son chooses to reveal Him."},{"v":28,"t":"Come to Me, all you who are weary and burdened, and I will give you rest."},{"v":29,"t":"Take My yoke upon you and learn from Me; for I am gentle and humble in heart, and you will find rest for your souls."}],"note_en":"","ext_en":""},{"id":"LOC-V08","frag":"若有人要跟從我，就當捨己，背起他的十字架來跟從我","ch":16,"v":24,"hl":[10,34],"sec":5,"diff":2,"note":"注意：10:38 也提到背十字架跟從主，但講到捨己的這句在第16章。","ext":"","ctx":[{"v":23,"t":"耶穌轉過來，對彼得說：「撒但，退我後邊去吧！你是絆我腳的；因為你不體貼神的意思，只體貼人的意思。」"},{"v":24,"t":"於是耶穌對門徒說：「若有人要跟從我，就當捨己，背起他的十字架來跟從我。"},{"v":25,"t":"因為，凡要救自己生命（生命：或譯靈魂；下同）的，必喪掉生命；凡為我喪掉生命的，必得著生命。"}],"frag_en":"If anyone wants to come after Me, he must deny himself and take up his cross and follow Me.","v_en":24,"hl_en":[32,123],"ctx_en":[{"v":23,"t":"But Jesus turned and said to Peter, “Get behind Me, Satan! You are a stumbling block to Me. For you do not have in mind the things of God, but the things of men.”"},{"v":24,"t":"Then Jesus told His disciples, “If anyone wants to come after Me, he must deny himself and take up his cross and follow Me."},{"v":25,"t":"For whoever wants to save his life will lose it, but whoever loses his life for My sake will find it."}],"note_en":"Careful: 10:38 also speaks of carrying one’s cross, but the saying about denying oneself is in chapter 16.","ext_en":""},{"id":"LOC-V09","frag":"有兩三個人奉我的名聚會，那裡就有我在他們中間","ch":18,"v":20,"hl":[8,30],"sec":5,"diff":2,"note":"","ext":"","ctx":[{"v":19,"t":"我又告訴你們，若是你們中間有兩個人在地上同心合意地求甚麼事，我在天上的父必為他們成全。"},{"v":20,"t":"因為無論在哪裡，有兩三個人奉我的名聚會，那裡就有我在他們中間。」"},{"v":21,"t":"那時，彼得進前來，對耶穌說：「主啊，我弟兄得罪我，我當饒恕他幾次呢？到七次可以嗎？」"}],"frag_en":"For where two or three gather together in My name, there am I with them.","v_en":20,"hl_en":[0,72],"ctx_en":[{"v":19,"t":"Again, I tell you truly that if two of you on the earth agree about anything you ask for, it will be done for you by My Father in heaven."},{"v":20,"t":"For where two or three gather together in My name, there am I with them.”"},{"v":21,"t":"Then Peter came to Jesus and asked, “Lord, how many times shall I forgive my brother who sins against me? Up to seven times?”"}],"note_en":"","ext_en":""},{"id":"LOC-V11","frag":"我就常與你們同在，直到世界的末了","ch":28,"v":20,"hl":[17,33],"sec":7,"diff":1,"note":"","ext":"","ctx":[{"v":19,"t":"所以，你們要去，使萬民作我的門徒，奉父、子、聖靈的名給他們施洗（或譯：給他們施洗，歸於父、子、聖靈的名）。"},{"v":20,"t":"凡我所吩咐你們的，都教訓他們遵守，我就常與你們同在，直到世界的末了。」"}],"frag_en":"And surely I am with you always, even to the end of the age.","v_en":20,"hl_en":[57,117],"ctx_en":[{"v":19,"t":"Therefore go and make disciples of all nations, baptizing them in the name of the Father, and of the Son, and of the Holy Spirit,"},{"v":20,"t":"and teaching them to obey all that I have commanded you. And surely I am with you always, even to the end of the age.”"}],"note_en":"","ext_en":""},{"id":"LOC-V12","frag":"人活著，不是單靠食物，乃是靠神口裡所出的一切話","ch":4,"v":4,"hl":[14,37],"sec":1,"diff":2,"note":"","ext":"","ctx":[{"v":3,"t":"那試探人的進前來，對他說：「你若是神的兒子，可以吩咐這些石頭變成食物。」"},{"v":4,"t":"耶穌卻回答說：「經上記著說：人活著，不是單靠食物，乃是靠神口裡所出的一切話。」"},{"v":5,"t":"魔鬼就帶他進了聖城，叫他站在殿頂（頂：原文是翅）上，"}],"frag_en":"Man shall not live on bread alone, but on every word that comes from the mouth of God.","v_en":4,"hl_en":[37,123],"ctx_en":[{"v":3,"t":"The tempter came to Him and said, “If You are the Son of God, tell these stones to become bread.”"},{"v":4,"t":"But Jesus answered, “It is written: ‘Man shall not live on bread alone, but on every word that comes from the mouth of God.’”"},{"v":5,"t":"Then the devil took Him to the holy city and set Him on the pinnacle of the temple."}],"note_en":"","ext_en":""},{"id":"LOC-V13","frag":"必有童女懷孕生子；人要稱他的名為以馬內利","ch":1,"v":23,"hl":[2,22],"sec":1,"diff":2,"note":"","ext":"","ctx":[{"v":22,"t":"這一切的事成就是要應驗主藉先知所說的話，"},{"v":23,"t":"說：必有童女懷孕生子；人要稱他的名為以馬內利。（以馬內利翻出來就是「神與我們同在」。）"},{"v":24,"t":"約瑟醒了，起來，就遵著主使者的吩咐把妻子娶過來；"}],"frag_en":"Behold, the virgin will be with child and will give birth to a son","v_en":23,"hl_en":[1,67],"ctx_en":[{"v":22,"t":"All this took place to fulfill what the Lord had said through the prophet:"},{"v":23,"t":"“Behold, the virgin will be with child and will give birth to a son, and they will call Him Immanuel” (which means, “God with us”)."},{"v":24,"t":"When Joseph woke up, he did as the angel of the Lord had commanded him, and embraced Mary as his wife."}],"note_en":"","ext_en":""}],"order":[{"id":"ORD-01","scope":"全書","cards":[{"frag":"亞伯拉罕生以撒；以撒生雅各","ch":1,"v":2,"frag_en":"Abraham was the father of Isaac, Isaac the father of Jacob","v_en":2},{"frag":"有人打你的右臉，連左臉也轉過來由他打","ch":5,"v":39,"frag_en":"If someone slaps you on your right cheek, turn to him the other also","v_en":39},{"frag":"哥拉汛哪，你有禍了！伯賽大啊，你有禍了！","ch":11,"v":21,"frag_en":"Woe to you, Chorazin! Woe to you, Bethsaida!","v_en":21},{"frag":"把頭放在盤子裡，拿來給了女子","ch":14,"v":11,"frag_en":"John’s head was brought in on a platter and presented to the girl","v_en":11},{"frag":"所以，你們要去，使萬民作我的門徒","ch":28,"v":19,"frag_en":"Therefore go and make disciples of all nations","v_en":19}]},{"id":"ORD-02","scope":"全書","cards":[{"frag":"這是怎樣的人？連風和海也聽從他了！","ch":8,"v":27,"frag_en":"What kind of man is this? Even the winds and the sea obey Him!","v_en":27},{"frag":"有一個撒種的出去撒種","ch":13,"v":3,"frag_en":"A farmer went out to sow his seed.","v_en":3},{"frag":"吃的人，除了婦女孩子，共有四千","ch":15,"v":38,"frag_en":"A total of four thousand men were fed, in addition to women and children.","v_en":38},{"frag":"你要盡心、盡性、盡意愛主─你的神","ch":22,"v":37,"frag_en":"Love the Lord your God with all your heart and with all your soul and with all your mind.","v_en":37},{"frag":"你們拿著吃，這是我的身體","ch":26,"v":26,"frag_en":"Take and eat; this is My body.","v_en":26}]},{"id":"ORD-03","scope":"全書","cards":[{"frag":"凡兩歲以裡的，都殺盡了","ch":2,"v":16,"frag_en":"he put to death all the boys in Bethlehem and its vicinity who were two years old and under","v_en":16},{"frag":"雨淋，水沖，風吹，撞著那房子，房子總不倒塌","ch":7,"v":25,"frag_en":"The rain fell, the torrents raged, and the winds blew and beat against that house; yet it did not fall","v_en":25},{"frag":"主若肯，必能叫我潔淨了","ch":8,"v":2,"frag_en":"Lord, if You are willing, You can make me clean.","v_en":2},{"frag":"那將要來的是你嗎？還是我們等候別人呢","ch":11,"v":3,"frag_en":"Are You the One who was to come, or should we look for someone else?","v_en":3},{"frag":"我的殿必稱為禱告的殿，你們倒使它成為賊窩了","ch":21,"v":13,"frag_en":"‘My house will be called a house of prayer.’ But you are making it ‘a den of robbers.’","v_en":13}]},{"id":"ORD-04","scope":"全書","cards":[{"frag":"我要叫你們得人如得魚一樣","ch":4,"v":19,"frag_en":"He saw two brothers, Simon called Peter and his brother Andrew.","v_en":18},{"frag":"一個人不能事奉兩個主","ch":6,"v":24,"frag_en":"No one can serve two masters","v_en":24},{"frag":"我差你們去，如同羊進入狼群","ch":10,"v":16,"frag_en":"I am sending you out like sheep among wolves","v_en":16},{"frag":"把先釣上來的魚拿起來，開了牠的口，必得一塊錢","ch":17,"v":27,"frag_en":"and take the first fish you catch. When you open its mouth, you will find a four-drachma coin.","v_en":27},{"frag":"他不在這裡，照他所說的，已經復活了","ch":28,"v":6,"frag_en":"He is not here; He has risen, just as He said!","v_en":6}]},{"id":"ORD-05","scope":"全書","cards":[{"frag":"他就看見神的靈彷彿鴿子降下","ch":3,"v":16,"frag_en":"Suddenly the heavens were opened, and He saw the Spirit of God descending like a dove and resting on Him.","v_en":16},{"frag":"先去掉自己眼中的樑木","ch":7,"v":5,"frag_en":"First take the beam out of your own eye","v_en":5},{"frag":"我只摸他的衣裳，就必痊癒","ch":9,"v":21,"frag_en":"If only I touch His cloak, I will be healed.","v_en":21},{"frag":"他把手一伸，手就復了原","ch":12,"v":13,"frag_en":"and a man with a withered hand was there.","v_en":10},{"frag":"你們坐在這裡，等我到那邊去禱告","ch":26,"v":36,"frag_en":"Sit here while I go over there and pray.","v_en":36}]},{"id":"ORD-06","scope":"全書","cards":[{"frag":"他禁食四十晝夜，後來就餓了","ch":4,"v":2,"frag_en":"After fasting forty days and forty nights, He was hungry.","v_en":2},{"frag":"哀慟的人有福了！因為他們必得安慰","ch":5,"v":4,"frag_en":"Blessed are those who mourn, for they will be comforted.","v_en":4},{"frag":"天國好像一粒芥菜種","ch":13,"v":31,"frag_en":"The kingdom of heaven is like a mustard seed that a man planted in his field.","v_en":31},{"frag":"天國好比十個童女拿著燈出去迎接新郎","ch":25,"v":1,"frag_en":"The foolish ones took their lamps but did not take along any extra oil.","v_en":3},{"frag":"他們既將他釘在十字架上，就拈鬮分他的衣服","ch":27,"v":35,"frag_en":"When they had crucified Him, they divided up His garments by casting lots.","v_en":35}]},{"id":"ORD-07","scope":"全書","cards":[{"frag":"預備主的道，修直他的路！","ch":3,"v":3,"frag_en":"Prepare the way for the Lord, make straight paths for Him.","v_en":3},{"frag":"有人打你的右臉，連左臉也轉過來由他打","ch":5,"v":39,"frag_en":"If someone slaps you on your right cheek, turn to him the other also","v_en":39},{"frag":"哥拉汛哪，你有禍了！伯賽大啊，你有禍了！","ch":11,"v":21,"frag_en":"Woe to you, Chorazin! Woe to you, Bethsaida!","v_en":21},{"frag":"門徒看見他在海面上走，就驚慌了","ch":14,"v":26,"frag_en":"When the disciples saw Him walking on the sea, they were terrified.","v_en":26},{"frag":"猶大就把那銀錢丟在殿裡，出去吊死了","ch":27,"v":5,"frag_en":"So Judas threw the silver into the temple and left. Then he went away and hanged himself.","v_en":5}]},{"id":"ORD-08","scope":"全書","cards":[{"frag":"願你的國降臨；願你的旨意行在地上，如同行在天上","ch":6,"v":10,"frag_en":"Your kingdom come, Your will be done, on earth as it is in heaven.","v_en":10},{"frag":"看見一個人名叫馬太，坐在稅關上","ch":9,"v":9,"frag_en":"He saw a man named Matthew sitting at the tax booth.","v_en":9},{"frag":"你們要謹慎，防備法利賽人和撒都該人的酵。","ch":16,"v":6,"frag_en":"Beware of the leaven of the Pharisees and Sadducees.","v_en":6},{"frag":"你交給我五千銀子","ch":25,"v":20,"frag_en":"you entrusted me with five talents.","v_en":20,"td":1},{"frag":"流這義人的血，罪不在我，你們承當吧","ch":27,"v":24,"frag_en":"he took water and washed his hands before the crowd.","v_en":24}]},{"id":"ORD-S1-1","scope":"降生與預備","cards":[{"frag":"亞伯拉罕生以撒；以撒生雅各","ch":1,"v":2,"frag_en":"Abraham was the father of Isaac, Isaac the father of Jacob","v_en":2},{"frag":"我們在東方看見他的星，特來拜他","ch":2,"v":2,"frag_en":"We saw His star in the east and have come to worship Him.","v_en":2},{"frag":"預備主的道，修直他的路！","ch":3,"v":3,"frag_en":"Prepare the way for the Lord, make straight paths for Him.","v_en":3},{"frag":"他禁食四十晝夜，後來就餓了","ch":4,"v":2,"frag_en":"After fasting forty days and forty nights, He was hungry.","v_en":2}]},{"id":"ORD-S1-2","scope":"降生與預備","cards":[{"frag":"只管娶過你的妻子馬利亞來","ch":1,"v":20,"frag_en":"do not be afraid to embrace Mary as your wife","v_en":20},{"frag":"夜間帶著小孩子和他母親往埃及去","ch":2,"v":14,"frag_en":"So he got up, took the Child and His mother by night, and withdrew to Egypt","v_en":14},{"frag":"他就看見神的靈彷彿鴿子降下","ch":3,"v":16,"frag_en":"Suddenly the heavens were opened, and He saw the Spirit of God descending like a dove and resting on Him.","v_en":16},{"frag":"我要叫你們得人如得魚一樣","ch":4,"v":19,"frag_en":"He saw two brothers, Simon called Peter and his brother Andrew.","v_en":18}]},{"id":"ORD-S2-1","scope":"登山寶訓","cards":[{"frag":"哀慟的人有福了！因為他們必得安慰","ch":5,"v":4,"frag_en":"Blessed are those who mourn, for they will be comforted.","v_en":4},{"frag":"願你的國降臨；願你的旨意行在地上，如同行在天上","ch":6,"v":10,"frag_en":"Your kingdom come, Your will be done, on earth as it is in heaven.","v_en":10},{"frag":"先去掉自己眼中的樑木","ch":7,"v":5,"frag_en":"First take the beam out of your own eye","v_en":5}]},{"id":"ORD-S2-2","scope":"登山寶訓","cards":[{"frag":"有人打你的右臉，連左臉也轉過來由他打","ch":5,"v":39,"frag_en":"If someone slaps you on your right cheek, turn to him the other also","v_en":39},{"frag":"一個人不能事奉兩個主","ch":6,"v":24,"frag_en":"No one can serve two masters","v_en":24},{"frag":"雨淋，水沖，風吹，撞著那房子，房子總不倒塌","ch":7,"v":25,"frag_en":"The rain fell, the torrents raged, and the winds blew and beat against that house; yet it did not fall","v_en":25}]},{"id":"ORD-S3-1","scope":"神蹟與差遣","cards":[{"frag":"主若肯，必能叫我潔淨了","ch":8,"v":2,"frag_en":"Lord, if You are willing, You can make me clean.","v_en":2},{"frag":"看見一個人名叫馬太，坐在稅關上","ch":9,"v":9,"frag_en":"He saw a man named Matthew sitting at the tax booth.","v_en":9},{"frag":"給他們權柄，能趕逐污鬼，並醫治各樣的病症","ch":10,"v":1,"frag_en":"Jesus gave them authority over unclean spirits, so that they could drive them out and heal every disease and sickness.","v_en":1}]},{"id":"ORD-S3-2","scope":"神蹟與差遣","cards":[{"frag":"主啊，我的僕人害癱瘓病，躺在家裡，甚是疼苦","ch":8,"v":6,"frag_en":"Lord, my servant lies at home, paralyzed and in terrible agony.","v_en":6},{"frag":"我只摸他的衣裳，就必痊癒","ch":9,"v":21,"frag_en":"If only I touch His cloak, I will be healed.","v_en":21},{"frag":"我差你們去，如同羊進入狼群","ch":10,"v":16,"frag_en":"I am sending you out like sheep among wolves","v_en":16}]},{"id":"ORD-S4-1","scope":"反對與天國比喻","cards":[{"frag":"那將要來的是你嗎？還是我們等候別人呢","ch":11,"v":3,"frag_en":"Are You the One who was to come, or should we look for someone else?","v_en":3},{"frag":"他的門徒餓了，就掐起麥穗來吃","ch":12,"v":1,"frag_en":"His disciples were hungry and began to pick the heads of grain and eat them.","v_en":1},{"frag":"有一個撒種的出去撒種","ch":13,"v":3,"frag_en":"A farmer went out to sow his seed.","v_en":3}]},{"id":"ORD-S4-2","scope":"反對與天國比喻","cards":[{"frag":"哥拉汛哪，你有禍了！伯賽大啊，你有禍了！","ch":11,"v":21,"frag_en":"Woe to you, Chorazin! Woe to you, Bethsaida!","v_en":21},{"frag":"他把手一伸，手就復了原","ch":12,"v":13,"frag_en":"and a man with a withered hand was there.","v_en":10},{"frag":"天國好像一粒芥菜種","ch":13,"v":31,"frag_en":"The kingdom of heaven is like a mustard seed that a man planted in his field.","v_en":31}]},{"id":"ORD-S5-1","scope":"門徒的訓練","cards":[{"frag":"把頭放在盤子裡，拿來給了女子","ch":14,"v":11,"frag_en":"John’s head was brought in on a platter and presented to the girl","v_en":11},{"frag":"主啊，大衛的子孫，可憐我！我女兒被鬼附得甚苦","ch":15,"v":22,"frag_en":"Lord, Son of David, have mercy on me! My daughter is miserably possessed by a demon.","v_en":22},{"frag":"你們要謹慎，防備法利賽人和撒都該人的酵。","ch":16,"v":6,"frag_en":"Beware of the leaven of the Pharisees and Sadducees.","v_en":6},{"frag":"臉面明亮如日頭，衣裳潔白如光","ch":17,"v":2,"frag_en":"His face shone like the sun, and His clothes became as white as the light.","v_en":2},{"frag":"一個人若有一百隻羊，一隻走迷了路","ch":18,"v":12,"frag_en":"If a man has a hundred sheep and one of them goes astray","v_en":12}]},{"id":"ORD-S5-2","scope":"門徒的訓練","cards":[{"frag":"吃的人，除了婦女孩子，約有五千","ch":14,"v":21,"frag_en":"About five thousand men were fed, in addition to women and children.","v_en":21},{"frag":"吃的人，除了婦女孩子，共有四千","ch":15,"v":38,"frag_en":"A total of four thousand men were fed, in addition to women and children.","v_en":38},{"frag":"你是基督，是永生神的兒子","ch":16,"v":16,"frag_en":"You are the Christ, the Son of the living God.","v_en":16},{"frag":"把先釣上來的魚拿起來，開了牠的口，必得一塊錢","ch":17,"v":27,"frag_en":"and take the first fish you catch. When you open its mouth, you will find a four-drachma coin.","v_en":27},{"frag":"不是到七次，乃是到七十個七次","ch":18,"v":22,"frag_en":"not just seven times, but seventy-seven times!","v_en":22,"td":1}]},{"id":"ORD-S6-1","scope":"往耶路撒冷","cards":[{"frag":"讓小孩子到我這裡來，不要禁止他們","ch":19,"v":14,"frag_en":"Let the little children come to Me, and do not hinder them!","v_en":14},{"frag":"和工人講定一天一錢銀子","ch":20,"v":2,"frag_en":"He agreed to pay them a denarius for the day and sent them into his vineyard.","v_en":2},{"frag":"眾人多半把衣服鋪在路上","ch":21,"v":8,"frag_en":"A massive crowd spread their cloaks on the road","v_en":8,"td":1},{"frag":"凱撒的物當歸給凱撒；神的物當歸給神","ch":22,"v":21,"frag_en":"Give to Caesar what is Caesar’s, and to God what is God’s.","v_en":21},{"frag":"蠓蟲你們就濾出來，駱駝你們倒吞下去","ch":23,"v":24,"frag_en":"You strain out a gnat but swallow a camel.","v_en":24}]},{"id":"ORD-S6-2","scope":"往耶路撒冷","cards":[{"frag":"那少年人聽見這話，就憂憂愁愁地走了","ch":19,"v":22,"frag_en":"When the young man heard this, he went away in sorrow","v_en":22},{"frag":"你要盡心、盡性、盡意愛主─你的神","ch":22,"v":37,"frag_en":"Love the Lord your God with all your heart and with all your soul and with all your mind.","v_en":37},{"frag":"好像母雞把小雞聚集在翅膀底下","ch":23,"v":37,"frag_en":"as a hen gathers her chicks under her wings","v_en":37},{"frag":"將來在這裡沒有一塊石頭留在石頭上，不被拆毀了。","ch":24,"v":2,"frag_en":"not one stone here will be left on another; every one will be thrown down.","v_en":2},{"frag":"天國好比十個童女拿著燈出去迎接新郎","ch":25,"v":1,"frag_en":"The foolish ones took their lamps but did not take along any extra oil.","v_en":3}]},{"id":"ORD-S7-1","scope":"受難與復活","cards":[{"frag":"有一個女人拿著一玉瓶極貴的香膏來","ch":26,"v":7,"frag_en":"a woman came to Him with an alabaster jar of expensive perfume","v_en":7},{"frag":"猶大就把那銀錢丟在殿裡，出去吊死了","ch":27,"v":5,"frag_en":"So Judas threw the silver into the temple and left. Then he went away and hanged himself.","v_en":5},{"frag":"他不在這裡，照他所說的，已經復活了","ch":28,"v":6,"frag_en":"He is not here; He has risen, just as He said!","v_en":6}]},{"id":"ORD-S7-2","scope":"受難與復活","cards":[{"frag":"我把他交給你們，你們願意給我多少錢","ch":26,"v":15,"frag_en":"What are you willing to give me if I hand Him over to you?","v_en":15},{"frag":"流這義人的血，罪不在我，你們承當吧","ch":27,"v":24,"frag_en":"he took water and washed his hands before the crowd.","v_en":24},{"frag":"所以，你們要去，使萬民作我的門徒","ch":28,"v":19,"frag_en":"Therefore go and make disciples of all nations","v_en":19}]}],"name_en":"Matthew","sections_en":["Birth and Preparation","The Sermon on the Mount","Miracles and the Sending of the Twelve","Opposition and Kingdom Parables","Training the Disciples","On the Way to Jerusalem","Passion and Resurrection"]};
+const $ = (s, el=document) => el.querySelector(s);
+const app = $("#app");
+const N = DATA.chapters;
+const secOf = ch => DATA.sections.findIndex(([a,b]) => ch>=a && ch<=b) + 1;
+const secColor = i => `var(--s${i})`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const points = d => DATA.scoring[String(d)] ?? DATA.scoring.else;
+
+/* ---------- 顯示語言（需-003 第二期，D-081）：中／中英／英；只有有英文資料的書卷顯示切換 ----------
+   zh＝中文；bi＝中英（介面中文，經文中文在上、英文在下）；en＝英文（介面也英文）。設定存 mt-ch-lang，預設 zh。
+   英文經文一律是程式從 BSB 取出的原文片段（DATA 的 *_en 欄位）；介面字串集中在 T，之後新增的介面文字一律進字串表（K6）。 */
+const LANG_ON = !!(DATA.name_en && DATA.locate.some(q => q.frag_en));
+/* 中英譯本有差異（需-005，D-087）：資料 td:1 時，三種模式都在中文與英文片段前加 †，意思在關於頁說明 */
+const TD_ON = DATA.locate.some(q => q.td) || DATA.order.some(o => o.cards.some(c => c.td));
+let LANG = (() => { if (!LANG_ON) return "zh"; try{ const v = localStorage.getItem("mt-ch-lang"); return ["zh","bi","en"].includes(v) ? v : "zh"; }catch(e){ return "zh"; } })();
+const EN = () => LANG === "en";
+const BOOK = () => EN() ? DATA.name_en : "馬太福音";
+const nQ = n => n === 1 ? "1 question" : `${n} questions`, nG = n => n === 1 ? "1 set" : `${n} sets`;
+const T = {
+ zh: {
+  doc_title: () => `${BOOK()}・這是第幾章？`, brand_small: "原文小遊戲", mode_aria: "模式", solo: "個人", leader: "帶領者",
+  sfx_title: "音效開關", sfx_lab: "音效", sfx_aria: on => `音效：${on?"開":"關"}`,
+  bgm_title: "背景音樂（奇異恩典）", bgm_lab: "音樂", bgm_aria: on => `背景音樂：${on?"開":"關"}`,
+  inst_title: "安裝成 App", inst_lab: "安裝", insthelp_aria: "安裝說明", insthelp_head: "加到主畫面，像 App 一樣使用", insthelp_ok: "知道了",
+  lang_aria: "顯示語言", set_lab: "設定", on_off: on => on ? "開" : "關", lang_home_only: "回首頁才能切換語言",
+  strip_aria: n => `第 1 到 ${n} 章`, cell_aria: ch => `第 ${ch} 章`, cell_title: (ch,n,avg) => `第 ${ch} 章：答過 ${n} 次，平均 ${avg} 分`,
+  note: "說明", note_ext: "說明（經外／詮釋）",
+  whole: "全書", scope_label: (name,a,b,all) => all ? `全書（${BOOK()}第 1–${N} 章）` : `${name}（${BOOK()}第 ${a}–${b} 章）`,
+  g_locate: "這是第幾章？", d_locate: "讀一段經文，點出它在第幾章。答對 100 分，答錯 0 分。",
+  g_order: "事件排序", d_order: "把幾段經文排成在書中出現的先後順序。",
+  g_wrong: "錯題本", d_wrong: "重練上一局沒有答對的題目。答對後會從錯題本移除；重新開一局時會歸零。",
+  n_q: n => `${n} 題`, n_g: n => `${n} 組`,
+  hero_h1: "讀一句，猜一章。", hero_p: () => `${BOOK()}的原文小遊戲。選一種遊戲開始。`,
+  lang_names: { zh: "中文", bi: "中英並列", en: "英文" },
+  td_title: "† 中英譯本此處內容不同，各依原譯本呈現（見「關於」）",
+  mastery_h: "我的熟練度", mastery_legend: "色條越深，表示這一章答得越準。紀錄只存在這台裝置的瀏覽器。",
+  about_link: "關於・意見回饋", about: "關於", about_home_only: "回首頁才能看「關於」", back: "返回", back_home: "回首頁", back_wrong: "回錯題本",
+  choose_scope: "選擇範圍", ch_range: (a,b) => `第 ${a}–${b} 章`, sep: "，", none_yet: "這個範圍還沒有題目", per_round: k => `，每局抽 ${k} 題`,
+  wl_line: n => `${n} 題沒有答對${n>10?"，每局抽 10 題":""}`, wo_line: n => `${n} 組沒有全對`, scope_pre: "範圍：",
+  answers_after: "答案（出處）要作答後才會顯示。",
+  wrong_empty: "錯題本是空的。玩「這是第幾章？」或「事件排序」時沒答對的題目會收在這裡；每次重新開一局都會歸零。",
+  go_locate: "去玩這是第幾章？", wrong_title: name => `錯題本・${name}`,
+  wb_cleared: (k,unitG) => `答對的 ${k} ${unitG?"組":"題"}已從錯題本移除。`, wb_none: "這一局沒有全對的題目，錯題本沒有變。", wb_left: n => `錯題本還剩 ${n} 題。`,
+  quit_ask: "放棄這一局？", quit: "放棄", cont: "繼續", end_round: "結束這一輪",
+  prog_loc: (title,i,n,tot) => `這是第幾章？・${title}・第 ${i} / ${n} 題・${tot} 分`, retry_hint: sc => `錯題本重作・範圍：${sc}`,
+  ask: "這是第幾章？", right: "答對了！", wrong_msg: (ch,ans) => `你選第 ${ch} 章，正確是第 ${ans} 章`,
+  ref: (ch,v) => `出處：${BOOK()} ${ch}:${v}`, next_q: "下一題", see_result: "看結果",
+  prog_loc_end: (title,quit,k,n) => `這是第幾章？・${title}・${quit?`已放棄（答了 ${k} / ${n} 題）`:"結果"}`,
+  pts_of: n => `/ ${n} 分`, you_chose: ch => "你選 "+ch, again: "再玩一局",
+  prog_ord: (title,i,n,tot) => `事件排序・${title}・第 ${i} / ${n} 組・${tot} 分`,
+  order_ask: "把這些經文排成在書中出現的先後順序（最上面最早）。拖曳左側把手，或用 ▲▼ 移動。",
+  drag: "拖曳", up: "上移", down: "下移", check: "檢查順序", should_be: k => "應在第 "+k+" 位",
+  order_res: (ok,n,all) => `${ok} / ${n} 張放對位置${all?"，全對！":"（每張 20 分）"}`, next_g: "下一組",
+  prog_ord_end: (title,quit,k,n) => `事件排序・${title}・${quit?`已放棄（完成 ${k} / ${n} 組）`:"結果"}`,
+  all_right: "✓ 全對", pts: p => p+" 分",
+  l_h1: "帶全班一起猜。", l_p: "把畫面投影出來。各組輪流在畫面上作答（答完就遮住，別組看不到），全部作答後按「公布答案」一起揭曉、自動算分。",
+  l_game: "玩法", opt_loc: "經文定位（這是第幾章？）", opt_ord: "事件排序", l_scope: "範圍", l_count: "題數", l_teams: "組數", l_timer: "計時",
+  on: " 開啟", per_q: "，每題", secs: " 秒", start: "開始",
+  opt_range: (a,b,cnt) => `（第 ${a}–${b} 章，${cnt}）`, no_q: "沒有題目",
+  avail: s => `這個範圍有 ${s}可用。`, avail_half: (k,c) => `每局最多出這個範圍的一半（${k} 題），題數設定 ${c}，這一輪會出 ${k} 題。`,
+  avail_less: (c,s) => `題數設定 ${c}，這一輪只會出 ${s}。`,
+  team: k => `第 ${k} 組`, l_head: (i,n,isLoc,name,a,b) => `第 ${i} / ${n} ${isLoc?"題":"組"}・${name}（第 ${a}–${b} 章）`,
+  secs_left: n => `${n} 秒　`, time_up: "時間到！　", gap: "　",
+  confirm_ch: ch => `確定：第 ${ch} 章`, answering: "<b>作答中…</b>", waiting: "等待作答", no_answer: "沒有作答", answered: "已作答 ✓（答案遮住）",
+  all_done: "各組都作答完了<small>按「公布答案」一起揭曉、自動算分</small>", reveal: "公布答案",
+  turn: (name,isLoc) => `輪到 ${name} 作答<small>${isLoc ? "點選章數，再按確定。答案會遮住，別組看不到。" : "排好順序後按確定。答案會遮住，下一組會看到重新打亂的卡片。"}</small>`,
+  pick_first: "請先點選章數", confirm_order: "確定這個順序", skip: "這組不作答", reveal_now: "直接公布答案",
+  ans_ch: a => `答：<b>第 ${a} 章</b>`, ans_seq: (sq,ok,n) => `答：<b>${sq}</b>（放對 ${ok}／${n} 張）`, mark: (name,a) => `${name}：第 ${a} 章`,
+  answer_ref: (ch,v) => `答案：${BOOK()} ${ch}:${v}`, loc_rule: "答對 100 分，答錯 0 分。", see_total: "看總分",
+  correct_order: sq => `正確順序：${sq}`, ord_rule: "每張放對位置 20 分，全對 100 分。",
+  round_over: "這一輪結束", tie: w => w.join("、")+" 同分最高", top: w => w+" 得分最高", again_round: "再來一輪",
+  how_inapp: "<p>你現在是在 LINE、Facebook 等 App 裡開啟網頁，這裡無法安裝。請點右上角選單，選「用預設瀏覽器開啟」（或「在 Chrome／Safari 中開啟」），再按一次「安裝」。</p>",
+  how_ios: "<p>用 <b>Safari</b> 開啟，點下方（iPad 在上方）的「分享」按鈕，再選「<b>加入主畫面</b>」。</p>",
+  how_samsung: "<p>點下方選單（≡），選「<b>新增頁面至</b>」→「<b>主畫面</b>」。</p>",
+  how_android: "<p>點 Chrome 右上角選單（⋮），選「<b>安裝應用程式</b>」或「<b>加到主畫面</b>」。</p>",
+  how_pc: () => `<p>電腦版 Chrome／Edge：點網址列右側的「安裝」圖示，或在選單中選「安裝${"馬太福音"}」。</p>`,
+ },
+ en: {
+  doc_title: () => `${BOOK()} · Which Chapter?`, brand_small: "Scripture Game", mode_aria: "Mode", solo: "Solo", leader: "Leader",
+  sfx_title: "Sound effects", sfx_lab: "Sound", sfx_aria: on => `Sound effects: ${on?"on":"off"}`,
+  bgm_title: "Background music (Amazing Grace)", bgm_lab: "Music", bgm_aria: on => `Background music: ${on?"on":"off"}`,
+  inst_title: "Install as an app", inst_lab: "Install", insthelp_aria: "How to install", insthelp_head: "Add it to your home screen and use it like an app", insthelp_ok: "Got it",
+  lang_aria: "Display language", set_lab: "Settings", on_off: on => on ? "On" : "Off", lang_home_only: "Go back to the home page to change the language",
+  strip_aria: n => `Chapters 1 to ${n}`, cell_aria: ch => `Chapter ${ch}`, cell_title: (ch,n,avg) => `Chapter ${ch}: answered ${n} ${n===1?"time":"times"}, average ${avg} points`,
+  note: "Note", note_ext: "Note (background / interpretation)",
+  whole: "Whole book", scope_label: (name,a,b,all) => `${name} (${BOOK()} ${a}–${b})`,
+  g_locate: "Which Chapter?", d_locate: "Read a passage and tap the chapter it comes from. Right: 100 points; wrong: 0.",
+  g_order: "Put in Order", d_order: "Arrange passages in the order they appear in the book.",
+  g_wrong: "Missed Questions", d_wrong: "Retry what you missed last round. Correct answers leave the list; it resets when you start a new round.",
+  n_q: nQ, n_g: nG,
+  hero_h1: "Read a line, guess the chapter.", hero_p: () => `A Scripture game for ${BOOK()}. Pick a game to start.`,
+  lang_names: { zh: "Chinese", bi: "Chinese and English", en: "English" },
+  td_title: "† The Chinese and English translations differ here; each is shown as in its own translation (see About)",
+  mastery_h: "My progress", mastery_legend: "The darker the bar, the better you know that chapter. Records stay in this device’s browser only.",
+  about_link: "About · Feedback", about: "About", about_home_only: "Go back to the home page to open About", back: "Back", back_home: "Home", back_wrong: "Back to Missed Questions",
+  choose_scope: "Choose a range", ch_range: (a,b) => `Chapters ${a}–${b}`, sep: ", ", none_yet: "no questions in this range yet", per_round: k => `; ${k} per round`,
+  wl_line: n => `${n} missed${n>10?"; 10 per round":""}`, wo_line: n => `${n} not fully correct`, scope_pre: "Range: ",
+  answers_after: "Answers (references) appear after you answer.",
+  wrong_empty: "Your Missed Questions list is empty. Questions you miss in “Which Chapter?” or “Put in Order” are collected here; the list resets each time you start a new round.",
+  go_locate: "Play Which Chapter?", wrong_title: name => `Missed Questions · ${name}`,
+  wb_cleared: (k,unitG) => `${unitG?nG(k):nQ(k)} answered correctly ${k===1?"was":"were"} removed from Missed Questions. `, wb_none: "Nothing was fully correct this round, so Missed Questions is unchanged. ", wb_left: n => `${nQ(n)} left in Missed Questions.`,
+  quit_ask: "Quit this round?", quit: "Quit", cont: "Continue", end_round: "End round",
+  prog_loc: (title,i,n,tot) => `Which Chapter? · ${title} · Q ${i} / ${n} · ${tot} pts`, retry_hint: sc => `Missed Questions retry · Range: ${sc}`,
+  ask: "Which chapter is this?", right: "Correct!", wrong_msg: (ch,ans) => `You chose chapter ${ch}; the answer is chapter ${ans}`,
+  ref: (ch,v) => `Reference: ${BOOK()} ${ch}:${v}`, next_q: "Next", see_result: "See results",
+  prog_loc_end: (title,quit,k,n) => `Which Chapter? · ${title} · ${quit?`Quit (answered ${k} / ${n})`:"Results"}`,
+  pts_of: n => `/ ${n} pts`, you_chose: ch => "You: "+ch, again: "Play again",
+  prog_ord: (title,i,n,tot) => `Put in Order · ${title} · set ${i} / ${n} · ${tot} pts`,
+  order_ask: "Put these passages in the order they appear in the book (earliest at the top). Drag the handle on the left, or use ▲▼.",
+  drag: "Drag", up: "Move up", down: "Move down", check: "Check order", should_be: k => "should be #"+k,
+  order_res: (ok,n,all) => `${ok} / ${n} cards in the right place${all?" — all correct!":" (20 points each)"}`, next_g: "Next set",
+  prog_ord_end: (title,quit,k,n) => `Put in Order · ${title} · ${quit?`Quit (${k} / ${n} sets done)`:"Results"}`,
+  all_right: "✓ All correct", pts: p => p+" pts",
+  l_h1: "Play together as a group.", l_p: "Project the screen. Teams take turns answering on screen (each answer is hidden from the other teams). When everyone has answered, press “Reveal” to show the answers and score automatically.",
+  l_game: "Game", opt_loc: "Which Chapter?", opt_ord: "Put in Order", l_scope: "Range", l_count: "Questions", l_teams: "Teams", l_timer: "Timer",
+  on: " On", per_q: ", ", secs: " seconds each", start: "Start",
+  opt_range: (a,b,cnt) => ` (Ch. ${a}–${b}, ${cnt})`, no_q: "no questions",
+  avail: s => `${s[0].toUpperCase()+s.slice(1)} available in this range. `, avail_half: (k,c) => `Each round uses at most half of this range (${nQ(k)}); you set ${c}, so this round has ${nQ(k)}.`,
+  avail_less: (c,s) => `You set ${c}; this round will have only ${s}.`,
+  team: k => `Team ${k}`, l_head: (i,n,isLoc,name,a,b) => `${isLoc?"Question":"Set"} ${i} / ${n} · ${name} (Ch. ${a}–${b})`,
+  secs_left: n => `${n} s\u2003`, time_up: "Time’s up!\u2003", gap: "\u2003",
+  confirm_ch: ch => `Confirm: chapter ${ch}`, answering: "<b>Answering…</b>", waiting: "Waiting", no_answer: "No answer", answered: "Answered ✓ (hidden)",
+  all_done: "All teams have answered<small>Press “Reveal” to show the answers and score</small>", reveal: "Reveal",
+  turn: (name,isLoc) => `${name}’s turn<small>${isLoc ? "Tap a chapter, then Confirm. The answer stays hidden from other teams." : "Arrange the cards, then Confirm. The answer stays hidden; the next team sees reshuffled cards."}</small>`,
+  pick_first: "Tap a chapter first", confirm_order: "Confirm this order", skip: "Skip this team", reveal_now: "Reveal now",
+  ans_ch: a => `Answer: <b>chapter ${a}</b>`, ans_seq: (sq,ok,n) => `Answer: <b>${sq}</b> (${ok}/${n} in place)`, mark: (name,a) => `${name}: Ch. ${a}`,
+  answer_ref: (ch,v) => `Answer: ${BOOK()} ${ch}:${v}`, loc_rule: "Right: 100 points; wrong: 0.", see_total: "See totals",
+  correct_order: sq => `Correct order: ${sq}`, ord_rule: "20 points per card in the right place; 100 for all correct.",
+  round_over: "Round over", tie: w => (w.length === 2 ? w.join(" and ") : w.slice(0,-1).join(", ")+", and "+w[w.length-1])+" tie for the top score", top: w => w+" has the top score", again_round: "Play another round",
+  how_inapp: "<p>You opened this page inside an app such as LINE or Facebook, where it can’t be installed. Open the menu at the top right, choose “Open in browser” (or “Open in Chrome / Safari”), then tap “Install” again.</p>",
+  how_ios: "<p>Open in <b>Safari</b>, tap the “Share” button at the bottom (top on iPad), then choose “<b>Add to Home Screen</b>”.</p>",
+  how_samsung: "<p>Tap the menu (≡) at the bottom, then choose “<b>Add page to</b>” → “<b>Home screen</b>”.</p>",
+  how_android: "<p>Tap Chrome’s menu (⋮) at the top right, then choose “<b>Install app</b>” or “<b>Add to Home screen</b>”.</p>",
+  how_pc: () => `<p>Chrome / Edge on a computer: click the “Install” icon at the right of the address bar, or open the browser menu and choose the install option (for example “Install app”).</p>`,
+ },
+};
+const t = (k, ...a) => { const v = T[EN() ? "en" : "zh"][k] ?? T.zh[k]; return typeof v === "function" ? v(...a) : v; };
+const secName = i => EN() && DATA.sections_en ? DATA.sections_en[i] : DATA.sections[i][2];   // i 從 0 起
+/* 中英、英模式只出有英文的題目 */
+const LOC = () => LANG === "zh" ? DATA.locate : DATA.locate.filter(q => q.frag_en);
+const ORD = () => LANG === "zh" ? DATA.order : DATA.order.filter(o => o.cards.every(c => c.frag_en));
+/* 題目片段：中＝中文；英＝英文（加 “ ”）；中英＝中文在上、英文在下 */
+function fragP(q){
+  const td = q.td ? ` td" title="${t("td_title")}` : "";
+  if (LANG === "zh") return `<p class="frag${td}">${esc(q.frag)}</p>`;
+  if (LANG === "en") return `<p class="frag en${td}" lang="en">${esc(q.frag_en)}</p>`;
+  return `<p class="frag${td}">${esc(q.frag)}</p><p class="frag en sub${td}" lang="en">${esc(q.frag_en)}</p>`;
+}
+/* 清單、排序卡片裡的片段 */
+const dag = x => x.td ? `<span class="dag" title="${t("td_title")}">†</span>` : "";
+const fragI = x => LANG === "zh" ? dag(x)+esc(x.frag) : LANG === "en" ? `<span lang="en">${dag(x)}${esc(x.frag_en)}</span>` : `${dag(x)}${esc(x.frag)}<span class="en2" lang="en">${dag(x)}${esc(x.frag_en)}</span>`;
+/* 出處的節：英文模式用英文片段所在的節 */
+const vOf = x => EN() && x.v_en ? x.v_en : x.v;
+/* 語言切換（X9 放進頁首 ⚙ 設定選單）：個人首頁、帶領者設定頁放一個 data-langhome 記號，有記號時才能切換（遊戲進行中切換會打斷這一局） */
+const LANG_ITEMS = [["zh", "中文", ""], ["bi", "中英並列", "Bilingual"], ["en", "English", ""]];
+let langRerender = null;
+function langBar(){ return LANG_ON ? `<i data-langhome hidden></i>` : ""; }
+function bindLang(rerender){ langRerender = rerender; }
+function paintLang(){
+  const sec = $("#langsec");
+  if (!LANG_ON) { sec.innerHTML = ""; return; }
+  const can = !!app.querySelector("[data-langhome]");
+  sec.innerHTML = `<h4 id="langh">${t("lang_aria")}</h4><div role="radiogroup" aria-labelledby="langh">${LANG_ITEMS.map(([k, name, sub]) =>
+    `<button class="lopt" role="radio" data-lang="${k}" aria-checked="${LANG===k}" lang="${k==="en"?"en":"zh-Hant"}"${can?"":" disabled"}><span class="ck" aria-hidden="true">${LANG===k?"✓":""}</span>${name}${sub?`<small lang="en">${sub}</small>`:""}</button>`).join("")}</div>${can ? "" : `<p class="lnote">${t("lang_home_only")}</p>`}`;
+}
+function setOpen(open){
+  const m = $("#setmenu"), btn = $("#setbtn");
+  if (open) paintLang();
+  m.hidden = !open; btn.setAttribute("aria-expanded", String(open));
+}
+
+/* ---------- 匿名使用統計（GoatCounter，站名 eflyjidu；共用/上線管理規範 v1.1 第 6 節） ----------
+   只在正式網址載入（本機檔案、claude.ai 試玩頁不送出）；不用 cookie、不記個人身分、分數或作答內容。
+   被擋或離線時 track() 什麼都不做，不影響遊戲。事件名稱一律加本卷代號前綴 mt/ */
+const STATS_ON = location.hostname === "eflyjidu.github.io";
+function track(name){ try{ if(STATS_ON && window.goatcounter && goatcounter.count) goatcounter.count({ path: "mt/" + name, title: name, event: true }); }catch(e){} }
+if(STATS_ON){ try{ const s = document.createElement("script"); s.async = true; s.src = "https://gc.zgo.at/count.js"; s.dataset.goatcounter = "https://eflyjidu.goatcounter.com/count"; document.head.appendChild(s); }catch(e){} }
+
+/* ---------- 本機紀錄（只存在這個瀏覽器） ---------- */
+const store = {
+  get(){ try{ return JSON.parse(localStorage.getItem("mt-ch-game")||"{}"); }catch(e){ return null; } },
+  set(v){ try{ localStorage.setItem("mt-ch-game", JSON.stringify(v)); }catch(e){} },
+};
+let rec = { seen:{}, wrong:[], wrongOrder:[], wrongScope:{} };
+/* 每次讀寫前先從瀏覽器重新載入，避免同時開著兩個頁面時互相蓋掉（例如答對移除後又被另一頁寫回） */
+/* 題庫更新後（例：每段組代號改為 ORD-S1-1，Z3），舊紀錄裡已不存在的題號一律略過（聖Q103-a） */
+const LOC_IDS = new Set(DATA.locate.map(q => q.id)), ORD_IDS = new Set(DATA.order.map(o => o.id));
+function load(){ const v = store.get(); if (v) rec = Object.assign({ seen:{}, wrong:[], wrongOrder:[], wrongScope:{} }, v);
+  rec.wrong = (Array.isArray(rec.wrong) ? rec.wrong : []).filter(id => LOC_IDS.has(id));
+  rec.wrongOrder = (Array.isArray(rec.wrongOrder) ? rec.wrongOrder : []).filter(id => ORD_IDS.has(id)); }
+load();
+window.addEventListener("storage", e => { if (e.key==="mt-ch-game") load(); });
+const wrongCount = () => { load(); return wrongLocate().length + wrongOrder().length; };   // 與首頁、錯題本列出的題數一致（聖Q103-a）
+function record(q, pts){
+  load();
+  const s = rec.seen[q.ch] || {n:0, sum:0};
+  s.n++; s.sum += pts; rec.seen[q.ch] = s;
+  rec.wrong = rec.wrong.filter(id => id !== q.id);
+  if (pts < 100) rec.wrong.push(q.id);
+  store.set(rec);
+}
+/* ---------- 音效：用 Web Audio 即時合成，不需音檔 ---------- */
+const sfx = {
+  on: (() => { try{ return localStorage.getItem("mt-ch-sfx") !== "off"; }catch(e){ return true; } })(),
+  ctx: null,
+  set(v){ this.on = v; try{ localStorage.setItem("mt-ch-sfx", v ? "on" : "off"); }catch(e){} },
+  tone(freq, start, dur, type="sine", vol=.18){
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain(), t = c.currentTime + start;
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + .02);
+  },
+  unlock(){   // 在點擊時先啟動音訊，之後計時器到點才能發聲
+    if (!this.on) return;
+    try{ this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === "suspended") this.ctx.resume(); }catch(e){}
+  },
+  play(kind){
+    if (kind==="hit") confetti();
+    if (!this.on) return;
+    try{
+      this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (this.ctx.state === "suspended") this.ctx.resume();
+      if (kind==="hit"){ this.tone(659,0,.16); this.tone(880,.11,.16); this.tone(1319,.22,.32); }   // 答對：上揚三音
+      else if (kind==="near"){ this.tone(523,0,.18,"triangle"); this.tone(587,.13,.24,"triangle"); } // 接近：兩聲輕音
+      else if (kind==="reveal"){ [392,494,587,784].forEach((f,k) => this.tone(f, k*.09, .22, "triangle", .16)); this.tone(1175,.38,.45,"sine",.14); } // 公布答案：上行琶音
+      else if (kind==="timeup"){ this.tone(220,0,.5,"sawtooth",.06); this.tone(233,0,.5,"sawtooth",.05); }   // 時間到：短促警示
+      else { this.tone(196,0,.2,"square",.07); this.tone(147,.16,.32,"square",.07); }              // 答錯：低沉下降
+    }catch(e){}
+  },
+};
+
+/* ---------- 背景音樂：公版聖詩「奇異恩典」（NEW BRITAIN，1835），Web Audio 合成，不需音檔（Q75～Q77） ----------
+   預設關；設定存在本機（mt-ch-bgm）；只在個人模式播放；頁面切到背景時暫停。
+   旋律以 [音高, 拍數] 表示（G 大調 3/4 拍，0＝休止）；和弦每小節一個。 */
+const bgm = {
+  on: (() => { try{ return localStorage.getItem("mt-ch-bgm") === "on"; }catch(e){ return false; } })(),
+  ctx: null, out: null, timer: null, playing: false, gesture: false,   // gesture：使用者點過畫面才可出聲
+  set(v){ this.on = v; try{ localStorage.setItem("mt-ch-bgm", v ? "on" : "off"); }catch(e){} },
+  BEAT: 0.78,
+  MEL: [["D4",1],
+    ["G4",2],["B4",.5],["G4",.5], ["B4",2],["A4",1], ["G4",2],["E4",1], ["D4",2],["D4",1],
+    ["G4",2],["B4",.5],["G4",.5], ["B4",2],["A4",.5],["B4",.5], ["D5",3], ["D5",2],["B4",1],
+    ["D5",2],["B4",.5],["G4",.5], ["B4",2],["A4",1], ["G4",2],["E4",1], ["D4",2],["D4",1],
+    ["G4",2],["B4",.5],["G4",.5], ["B4",2],["A4",1], ["G4",3], [0,3]],
+  CHORDS: ["G","G","C","G","G","G","D","D","G","G","C","G","G","D","G","G"],
+  hz(n){ const m = {C:0,D:2,E:4,F:5,G:7,A:9,B:11}; return 440 * Math.pow(2, (m[n[0]] + 12*(+n[1]+1) - 69) / 12); },
+  note(f, t, dur, vol, type){
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(.12, dur*.3));
+    g.gain.setTargetAtTime(0.0001, t + dur*.75, dur*.22);
+    o.connect(g).connect(this.out); o.start(t); o.stop(t + dur*1.6);
+  },
+  loop(){
+    if (!this.playing) return;
+    const B = this.BEAT, t0 = this.ctx.currentTime + .15;
+    let t = t0;
+    for (const [n, b] of this.MEL){
+      if (n){ const f = this.hz(n); this.note(f, t, b*B, .5, "sine"); this.note(f*2, t, b*B, .06, "sine"); }
+      t += b*B;
+    }
+    const CH = { G:["G2","B3","D4"], C:["C3","E3","G3"], D:["D3","F#3","A3"] };
+    const sharp = n => n.includes("#") ? this.hz(n.replace("#","")) * Math.pow(2, 1/12) : this.hz(n);
+    this.CHORDS.forEach((ch, i) => CH[ch].forEach((n, k) => this.note(sharp(n), t0 + (1 + i*3)*B, 3*B, k ? .1 : .16, "triangle")));
+    this.timer = setTimeout(() => this.loop(), (t - this.ctx.currentTime + 1.5) * 1000);
+  },
+  start(){
+    if (!this.on || !this.gesture || this.playing || document.body.classList.contains("leader") || document.hidden) return;
+    try{
+      this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (this.ctx.state === "suspended") this.ctx.resume();
+      this.out = this.ctx.createGain(); this.out.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+      this.out.gain.linearRampToValueAtTime(.09, this.ctx.currentTime + 1.5);   // 音量低於音效，緩慢淡入
+      this.out.connect(this.ctx.destination);
+      this.playing = true; this.loop();
+    }catch(e){ this.playing = false; }
+  },
+  stop(){
+    if (!this.playing) return;
+    this.playing = false; clearTimeout(this.timer);
+    const o = this.out, c = this.ctx;
+    try{ o.gain.cancelScheduledValues(c.currentTime); o.gain.setValueAtTime(o.gain.value, c.currentTime);
+         o.gain.linearRampToValueAtTime(0.0001, c.currentTime + .6); setTimeout(() => o.disconnect(), 800); }catch(e){}
+  },
+};
+
+/* 答對時灑彩帶（不受音效開關影響；系統設定減少動態時不顯示） */
+function confetti(){
+  try{ if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; }catch(e){}
+  const box = document.createElement("div"); box.className = "confetti";
+  const cols = ["--s1","--s2","--s3","--s4","--s5","--s6","--s7"];
+  for (let k=0; k<36; k++){
+    const i = document.createElement("i");
+    i.style.left = (Math.random()*100) + "%"; i.style.background = `var(${cols[k%7]})`;
+    i.style.animationDelay = (Math.random()*.25) + "s"; i.style.animationDuration = (1.1 + Math.random()*.7) + "s";
+    box.append(i);
+  }
+  document.body.append(box); setTimeout(() => box.remove(), 2300);
+}
+/* 重新開一局時，該遊戲的錯題本歸零（熟練度保留）；在錯題本裡練習不歸零 */
+function resetWrong(game, scKey){
+  load();
+  if (game==="locate") rec.wrong = []; else rec.wrongOrder = [];
+  rec.wrongScope = Object.assign({}, rec.wrongScope, { [game]: scKey });   // 記下這一局的範圍，錯題本重作時提示
+  store.set(rec);
+}
+
+/* ---------- 章節條 ---------- */
+const STRIP_ONE_ROW = 30;   // 超過此章數改為每列 10 章（需-001）；28 章的兩卷維持原樣
+function strip({onPick, mastery=false, range=[1,N]}={}){
+  const el = document.createElement("div");
+  const multi = N > STRIP_ONE_ROW;
+  el.className = multi ? "strip multi" : "strip";
+  el.setAttribute("role","group"); el.setAttribute("aria-label", t("strip_aria", N));
+  if (multi){
+    const lg = document.createElement("div"); lg.className = "strip-legend";
+    DATA.sections.forEach(([a,b,name],i) => {
+      const g = document.createElement("span"); g.className = "lg"; g.style.setProperty("--c", secColor(i+1));
+      g.textContent = `${secName(i)} ${a}–${b}`; lg.append(g);
+    });
+    el.append(lg);
+  } else DATA.sections.forEach(([a,b,name],i) => {
+    const l = document.createElement("div");
+    l.className = "sec-label"; l.textContent = secName(i);
+    l.style.gridColumn = `${a} / ${b+1}`; l.style.setProperty("--c", secColor(i+1));
+    el.append(l);
+  });
+  for (let ch=1; ch<=N; ch++){
+    const b = document.createElement("button");
+    b.className = "cell"; b.dataset.ch = ch; b.textContent = ch;
+    b.style.setProperty("--c", secColor(secOf(ch)));
+    b.setAttribute("aria-label", t("cell_aria", ch));
+    if (ch<range[0] || ch>range[1]) b.classList.add("dim");
+    if (mastery){
+      const s = rec.seen[ch]; b.disabled = true;
+      const m = document.createElement("span"); m.className="m";
+      if (s){ m.style.setProperty("--o", (0.25 + 0.75*s.sum/(s.n*100)).toFixed(2));
+        b.title = t("cell_title", ch, s.n, Math.round(s.sum/s.n)); }
+      b.append(m);
+    } else if (onPick) b.onclick = () => onPick(ch);
+    el.append(b);
+  }
+  return el;
+}
+function markStrip(el, correct, picked){
+  el.querySelectorAll(".cell").forEach(c => {
+    const ch = +c.dataset.ch; c.disabled = true;
+    if (ch === correct) c.classList.add("correct");
+    if (ch === picked) c.classList.add("picked");
+    if (ch !== correct && ch !== picked) c.classList.add("dim");
+  });
+}
+
+/* ---------- 揭曉：出處、前後文、說明 ---------- */
+function ctxHTML(ctx, v, hl, td){
+  return ctx.map(x => {
+    if (x.v !== v) return `<p class="other"><sup>${x.v}</sup>${esc(x.t)}</p>`;
+    const [a,b] = hl;
+    return `<p><sup>${x.v}</sup>${esc(x.t.slice(0,a))}${td ? `<span class="dag" title="${t("td_title")}">†</span>` : ""}<mark>${esc(x.t.slice(a,b))}</mark>${esc(x.t.slice(b))}</p>`;
+  }).join("");
+}
+function revealHTML(q){
+  const box = (label, zh, en) => zh || en ? `<div class="note"><b>${label}</b>${esc(zh||"")}${en ? (zh ? `<span class="en2" lang="en">${esc(en)}</span>` : `<span lang="en">${esc(en)}</span>`) : ""}</div>` : "";
+  if (LANG === "en")
+    return `<div class="ctx" lang="en">${ctxHTML(q.ctx_en, q.v_en, q.hl_en, q.td)}</div>${box(t("note"), "", q.note_en)}${box(t("note_ext"), "", q.ext_en)}`;
+  if (LANG === "bi")
+    return `<div class="ctx">${ctxHTML(q.ctx, q.v, q.hl, q.td)}</div><div class="ctx en2" lang="en">${ctxHTML(q.ctx_en, q.v_en, q.hl_en, q.td)}</div>${box(t("note"), q.note, q.note_en)}${box(t("note_ext"), q.ext, q.ext_en)}`;
+  const note = q.note ? `<div class="note"><b>說明</b>${esc(q.note)}</div>` : "";
+  const ext = q.ext ? `<div class="note"><b>說明（經外／詮釋）</b>${esc(q.ext)}</div>` : "";
+  return `<div class="ctx">${ctxHTML(q.ctx, q.v, q.hl, q.td)}</div>${note}${ext}`;
+}
+
+/* ======================= 個人模式：三種遊戲 ======================= */
+/* 範圍：全書或某一段。以後加「主題」時，在 SCOPES 加上帶 filter 的項目即可。 */
+const SCOPES = [{ key:"all", name:"全書", range:[1,N], color:"var(--ink)" }]
+  .concat(DATA.sections.map(([a,b,name],i) => ({ key:"s"+(i+1), i, name, range:[a,b], color:secColor(i+1) })));
+const scName = sc => sc.key==="all" ? t("whole") : secName(sc.i);
+/* 錯題本：取出該遊戲上一局的範圍；舊紀錄沒有範圍時視為全書 */
+const wrongScopeOf = game => SCOPES.find(x => x.key===(rec.wrongScope||{})[game]) || SCOPES[0];
+const scopeLabel = sc => t("scope_label", scName(sc), sc.range[0], sc.range[1], sc.key==="all");
+const inScope = (sc, ch) => ch>=sc.range[0] && ch<=sc.range[1];
+const locateIn = sc => LOC().filter(q => inScope(sc, q.ch));
+const orderIn = sc => ORD().filter(o => o.cards.every(c => inScope(sc, c.ch)));
+const wrongLocate = () => LOC().filter(q => rec.wrong.includes(q.id));
+const wrongOrder = () => ORD().filter(o => rec.wrongOrder.includes(o.id));
+
+const GAMES = {   // 名稱與說明隨顯示語言（getter）
+  get locate(){ return { name:t("g_locate"), desc:t("d_locate"), count:() => t("n_q", LOC().length) }; },
+  get order(){ return { name:t("g_order"), desc:t("d_order"), count:() => t("n_g", ORD().length) }; },
+  get wrong(){ return { name:t("g_wrong"), desc:t("d_wrong"), count:() => t("n_q", wrongLocate().length + wrongOrder().length) }; },
+};
+
+function soloHome(){
+  load();
+  setMode("solo");
+  app.innerHTML = `
+    <section class="hero">${langBar()}
+      <h1>${t("hero_h1")}</h1>
+      <p>${t("hero_p")}</p>
+    </section>
+    <div class="games">${Object.entries(GAMES).map(([k,g]) => `
+      <button class="game" data-g="${k}"><span class="gn">${g.name}</span><span class="gd">${g.desc}</span><span class="gc">${g.count()}</span></button>`).join("")}
+    </div>
+    <h2>${t("mastery_h")}</h2>
+    <div id="mastery"></div>
+    <p class="legend">${t("mastery_legend")}</p>
+    ${FOOT("solo")}`;
+  $("#mastery").append(strip({mastery:true}));
+  app.querySelectorAll("[data-g]").forEach(b => b.onclick = () => b.dataset.g==="wrong" ? wrongHome() : scopePick(b.dataset.g));
+  bindLang(soloHome);
+}
+
+/* ---------- 關於：意見回饋、使用統計、來源與授權（共用/上線管理規範 v1.0 第 7 節） ---------- */
+/* 「關於」按鈕在頁首（Z4）；個人首頁、帶領者設定頁放 data-abouthome 記號，記號在才可按，返回原畫面 */
+const FOOT = which => `<i data-abouthome="${which}" hidden></i>`;
+function paintAbout(){
+  const b = $("#about-link"), mk = app.querySelector("[data-abouthome]");
+  b.disabled = !mk; b.textContent = t("about");
+  const tip = mk ? t("about_link") : t("about_home_only");
+  b.title = tip; b.setAttribute("aria-label", tip);
+}
+$("#about-link").onclick = () => { const mk = app.querySelector("[data-abouthome]"); if (mk) aboutPage(mk.dataset.abouthome === "leader" ? leaderSetup : soloHome); };
+new MutationObserver(paintAbout).observe(app, { childList: true });
+const FEEDBACK = "https://forms.gle/hGVKE15ZztHs8n1D8";
+function aboutPage(back){
+  if (EN()) return aboutPageEn(back);
+  app.innerHTML = `
+    <div class="progress"><span>關於</span><button class="link" id="bk">返回</button></div>
+    <section class="about">
+      <h3>意見回饋</h3>
+      ${FEEDBACK ? `<p>發現錯字、說明不妥、操作問題，或有任何建議，歡迎填寫<a id="a-feedback" href="${FEEDBACK}" target="_blank" rel="noopener">意見回饋表單</a>（約 2 分鐘，免登入，題目皆選填）。</p>`
+                 : `<p>意見回饋表單準備中。</p>`}
+      <h3>使用統計</h3>
+      <p>本網站以 GoatCounter 做匿名使用統計：網頁開啟次數，以及「這是第幾章？」、事件排序、錯題本、帶領者模式開始與完成的次數，和背景音樂被打開的次數${LANG_ON ? "、切換顯示語言（中／中英／英）的次數" : ""}。不使用 cookie，不記錄個人身分、分數或作答內容；分數與設定只存在您自己的瀏覽器裡。離線遊玩時不會回報。</p>
+      <h3>來源與授權</h3>
+      <p>程式以 MIT 授權公開於 GitHub（github.com/eflyjidu/eflyjidu.github.io）；經文、說明文字、音樂與字型依下列各自的授權。</p>
+      <ul>
+        <li>經文：和合本（繁體）ChiUn，公版（Public Domain），取自 scrollmapper/bible_databases（固定版本 59b18c5）。遊戲中所有經文都由程式從原文檔取出，只移除斷詞空白，不改寫、不摘要。</li>${LANG_ON ? `
+        <li>英文經文：Berean Standard Bible（BSB），CC0（放棄著作權，公眾領域），取自 scrollmapper/bible_databases（固定版本 59b18c5）。英文經文同樣由程式從原文檔取出，不改寫、不摘要；英文說明與介面文字同樣由 AI 撰寫、經獨立 AI 審核。</li>` : ""}${TD_ON ? `
+        <li>† 記號：經文前標有 †，表示和合本與 BSB 在此處內容不同（例如數字或用詞）。遊戲各依原譯本呈現，不另作調整，也不是題目錯誤。</li>` : ""}
+        <li>說明文字與題目設計：由 AI 撰寫、經獨立 AI 審核，非權威解經，僅供參考，以聖經原文為準；依 CC BY 4.0 授權，引用請註明出處。</li>
+        <li>背景音樂：聖詩曲調 NEW BRITAIN（1835 年，公版，常配「奇異恩典」歌詞），由程式即時合成，不含錄音。</li>
+        <li>字型：網頁文字 Noto Serif TC、App 圖示文字 Noto Serif／Sans CJK TC，皆為 SIL Open Font License 1.1。</li>
+      </ul>
+    </section>`;
+  $("#bk").onclick = back;
+  $("#bk").focus();
+}
+function aboutPageEn(back){
+  app.innerHTML = `
+    <div class="progress"><span>About</span><button class="link" id="bk">Back</button></div>
+    <section class="about" lang="en">
+      <h3>Feedback</h3>
+      ${FEEDBACK ? `<p>Found a typo, an unclear note or a problem using the game, or have a suggestion? Please fill in the <a id="a-feedback" href="${FEEDBACK}" target="_blank" rel="noopener">feedback form</a> (about 2 minutes, no sign-in, every question optional; the form is in Chinese and English).</p>`
+                 : `<p>The feedback form is being prepared.</p>`}
+      <h3>Usage statistics</h3>
+      <p>This site uses GoatCounter for anonymous usage statistics: how often the page is opened; how often “Which Chapter?”, “Put in Order”, Missed Questions and Leader mode are started and finished; how often background music is turned on; and how often the display language (Chinese / Chinese + English / English) is switched. No cookies are used, and no personal identity, scores or answers are recorded; your scores and settings stay in your own browser. Nothing is reported while you play offline.</p>
+      <h3>Sources and licenses</h3>
+      <p>The program is open source under the MIT License on GitHub (github.com/eflyjidu/eflyjidu.github.io). Scripture, notes, music and fonts follow their own licenses below.</p>
+      <ul>
+        <li>English Scripture: Berean Standard Bible (BSB), CC0 (public domain dedication), from scrollmapper/bible_databases (fixed version 59b18c5). All English Scripture in the game is taken from the source file by the program, never rewritten or summarized.</li>${TD_ON ? `
+        <li>The † mark: a passage marked with † reads differently in the Chinese Union Version and the BSB (for example, a number or a word). Each is shown exactly as in its own translation; this is not an error in the question.</li>` : ""}
+        <li>Chinese Scripture: Chinese Union Version (Traditional), ChiUn, public domain, from scrollmapper/bible_databases (fixed version 59b18c5), taken from the source file by the program.</li>
+        <li>Notes, interface text and question design: written by AI and reviewed by an independent AI; not authoritative interpretation, for reference only — the Bible text itself is the standard. Licensed CC BY 4.0; please credit the source when quoting.</li>
+        <li>Background music: the hymn tune NEW BRITAIN (1835, public domain, usually sung to “Amazing Grace”), synthesized by the program; no recordings.</li>
+        <li>Fonts: Noto Serif TC for page text and Noto Serif / Sans CJK TC for the app icon, all under the SIL Open Font License 1.1.</li>
+      </ul>
+    </section>`;
+  $("#bk").onclick = back;
+  $("#bk").focus();
+}
+
+/* 經文定位每局題數上限：不超過該範圍題數的一半（無條件捨去，至少 1 題）；個人模式另以 10 題為上限（M 對話，Q70） */
+const halfCap = n => Math.max(1, Math.floor(n/2));
+const soloCount = n => Math.min(10, halfCap(n));
+function scopePick(game){
+  const g = GAMES[game];
+  const n = sc => game==="locate" ? locateIn(sc).length : orderIn(sc).length;
+  const cnt = k => t(game==="locate" ? "n_q" : "n_g", k);
+  app.innerHTML = `
+    <div class="progress"><span>${g.name}</span><button class="link" id="bk">${t("back_home")}</button></div>
+    <h2 style="margin-top:12px">${t("choose_scope")}</h2>
+    <div class="levels">${SCOPES.map(sc => `
+      <button class="level" style="--c:${sc.color}" data-sc="${sc.key}" ${n(sc)?"":"disabled"}>
+        <span class="n">${esc(scName(sc))}</span>
+        <span class="r">${t("ch_range", sc.range[0], sc.range[1])}${t("sep")}${n(sc)?cnt(n(sc)):t("none_yet")}${game==="locate"&&n(sc)>soloCount(n(sc))?t("per_round", soloCount(n(sc))):""}</span>
+      </button>`).join("")}</div>`;
+  $("#bk").onclick = soloHome;
+  app.querySelectorAll("[data-sc]").forEach(b => b.onclick = () => {
+    const sc = SCOPES.find(s => s.key===b.dataset.sc);
+    resetWrong(game, sc.key);
+    track("play/" + game);
+    game==="locate" ? playLocate(shuffle(locateIn(sc)).slice(0,soloCount(locateIn(sc).length)), scName(sc), sc.range)
+                    : playOrder(shuffle(orderIn(sc)), scName(sc));
+  });
+}
+
+function wrongHome(){
+  load();
+  const wl = wrongLocate(), wo = wrongOrder();
+  const sl = wrongScopeOf("locate"), so = wrongScopeOf("order");
+  app.innerHTML = `
+    <div class="progress"><span>${t("g_wrong")}</span><button class="link" id="bk">${t("back_home")}</button></div>
+    ${wl.length+wo.length ? `
+    <div class="levels" style="margin-top:16px">
+      <button class="level" style="--c:var(--miss)" data-w="locate" ${wl.length?"":"disabled"}>
+        <span class="n">${t("g_locate")}</span><span class="r">${t("wl_line", wl.length)}</span>
+        ${wl.length?`<span class="r scope">${t("scope_pre")}${esc(scopeLabel(sl))}</span>`:""}</button>
+      <button class="level" style="--c:var(--miss)" data-w="order" ${wo.length?"":"disabled"}>
+        <span class="n">${t("g_order")}</span><span class="r">${t("wo_line", wo.length)}</span>
+        ${wo.length?`<span class="r scope">${t("scope_pre")}${esc(scopeLabel(so))}</span>`:""}</button>
+    </div>
+    <p class="legend" style="margin-top:20px">${t("answers_after")}</p>
+    <ul class="list">${wl.map(q => `<li><span class="f">${fragI(q)}</span></li>`).join("")}</ul>`
+    : `<p class="empty">${t("wrong_empty")}</p>
+       <div class="actions" style="justify-content:flex-start"><button class="btn" id="go">${t("go_locate")}</button></div>`}`;
+  $("#bk").onclick = soloHome;
+  const go = $("#go"); if (go) go.onclick = () => scopePick("locate");
+  app.querySelectorAll("[data-w]").forEach(b => b.onclick = () => (track("play/wrong-" + b.dataset.w), b.dataset.w==="locate")
+    ? playLocate(shuffle(wl).slice(0,10), t("wrong_title", scName(sl)), sl.range, wrongHome, scopeLabel(sl))
+    : playOrder(shuffle(wo), t("wrong_title", scName(so)), wrongHome, scopeLabel(so)));
+}
+
+/* 錯題本練習結束時，明確顯示移除了幾題、還剩幾題 */
+function wbNote(cleared, unitG){
+  const left = wrongCount();
+  return `<p class="legend" style="margin:0 0 12px">${cleared ? t("wb_cleared", cleared, unitG) : t("wb_none")}${t("wb_left", left)}</p>`;
+}
+
+/* ---------- 放棄：先確認，避免誤按 ---------- */
+function quitButton(onQuit, label=t("quit")){
+  const wrap = document.createElement("span"); wrap.className = "quit";
+  const ask = () => {
+    wrap.innerHTML = `<span>${t("quit_ask")}</span><button class="link danger" data-y>${t("quit")}</button><button class="link" data-n>${t("cont")}</button>`;
+    wrap.querySelector("[data-y]").onclick = onQuit;
+    wrap.querySelector("[data-n]").onclick = idle;
+    wrap.querySelector("[data-n]").focus();
+  };
+  const idle = () => { wrap.innerHTML = `<button class="link">${label}</button>`; wrap.firstChild.onclick = ask; };
+  idle(); return wrap;
+}
+
+function playLocate(qs, title, range, back=soloHome, scopeHint=""){
+  let i = 0, total = 0, log = [];
+  const next = () => {
+    if (i >= qs.length) return summary(false);
+    const q = qs[i];
+    app.innerHTML = `
+      <div class="progress"><span>${t("prog_loc", esc(title), i+1, qs.length, total)}</span><span id="q"></span></div>
+      ${scopeHint?`<p class="hint">${t("retry_hint", esc(scopeHint))}</p>`:""}
+      ${fragP(q)}
+      <p class="ask">${t("ask")}</p>
+      <div id="s"></div><div id="r"></div>`;
+    $("#q").append(quitButton(() => summary(true)));
+    const s = strip({range, onPick: ch => {
+      const d = Math.abs(ch - q.ch), p = points(d);
+      total += p; log.push({q, ch, p}); record(q, p); markStrip(s, q.ch, ch);
+      sfx.play(p===100 ? "hit" : p>0 ? "near" : "miss");
+      const cls = p===100?"hit":p>0?"near":"miss";
+      const msg = d===0 ? t("right") : t("wrong_msg", ch, q.ch);
+      $("#r").innerHTML = `<div class="reveal">
+        <div class="verdict"><span class="pts ${cls}">+${p}</span><span>${msg}</span>
+          <span class="ref">${t("ref", q.ch, vOf(q))}</span></div>
+        ${revealHTML(q)}
+        <div class="actions"><button class="btn" id="nx">${i+1<qs.length?t("next_q"):t("see_result")}</button></div></div>`;
+      i++; $("#nx").onclick = next; $("#nx").focus();
+    }});
+    $("#s").append(s);
+  };
+  const summary = quit => {
+    if (!quit) track(back===soloHome ? "finish/locate" : "finish/wrong-locate");
+    if (!log.length) return back();
+    app.innerHTML = `<div class="progress"><span>${t("prog_loc_end", esc(title), quit, log.length, qs.length)}</span></div>
+      <p class="score">${total} <small>${t("pts_of", log.length*100)}</small></p>
+      ${back===soloHome ? "" : wbNote(log.filter(x => x.p===100).length, false)}
+      <ul class="list">${log.map(x => `<li><span class="f">${fragI(x.q)}</span>
+        <span>${x.q.ch}:${vOf(x.q)}</span><span style="color:var(--${x.p===100?"hit":x.p?"near":"miss"})">${x.p===100?"✓":t("you_chose", x.ch)}</span></li>`).join("")}</ul>
+      <div class="actions"><button class="btn ghost" id="bk">${back===soloHome?t("back_home"):t("back_wrong")}</button><button class="btn" id="again">${t("again")}</button></div>`;
+    $("#bk").onclick = back;
+    $("#again").onclick = () => { if (back===soloHome){ resetWrong("locate", (SCOPES.find(x => scName(x)===title) || SCOPES[0]).key); track("play/locate"); playLocate(shuffle(qs), title, range); } else wrongHome(); };
+  };
+  next();
+}
+
+/* ---------- 事件排序（個人） ---------- */
+function makeSortable(list){
+  let drag = null;
+  list.addEventListener("pointerdown", e => {
+    const h = e.target.closest(".handle"); if (!h || h.disabled) return;
+    drag = h.closest(".ocard"); drag.classList.add("dragging"); h.setPointerCapture(e.pointerId);
+  });
+  list.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const sibs = [...list.children].filter(x => x !== drag);
+    const after = sibs.find(x => e.clientY < x.getBoundingClientRect().top + x.offsetHeight/2);
+    after ? list.insertBefore(drag, after) : list.append(drag);
+  });
+  const end = () => { if (drag){ drag.classList.remove("dragging"); drag = null; } };
+  list.addEventListener("pointerup", end); list.addEventListener("pointercancel", end);
+  list.addEventListener("click", e => {
+    const b = e.target.closest("[data-mv]"); if (!b) return;
+    const li = b.closest(".ocard");
+    if (b.dataset.mv==="up" && li.previousElementSibling) list.insertBefore(li, li.previousElementSibling);
+    if (b.dataset.mv==="dn" && li.nextElementSibling) list.insertBefore(li.nextElementSibling, li);
+    b.focus();
+  });
+}
+function shuffledCards(o){
+  let idx;
+  do { idx = shuffle(o.cards.map((_,k)=>k)); } while (idx.every((v,k)=>v===k));
+  return idx;
+}
+function playOrder(groups, title, back=soloHome, scopeHint=""){
+  let gi = 0, total = 0, log = [];
+  const next = () => {
+    if (gi >= groups.length) return summary(false);
+    const o = groups[gi], idx = shuffledCards(o);
+    app.innerHTML = `
+      <div class="progress"><span>${t("prog_ord", esc(title), gi+1, groups.length, total)}</span><span id="q"></span></div>
+      ${scopeHint?`<p class="hint">${t("retry_hint", esc(scopeHint))}</p>`:""}
+      <p class="ask" style="margin-top:24px">${t("order_ask")}</p>
+      <ol class="cards" id="L">${idx.map(k => `<li class="ocard" data-k="${k}">
+        <button class="handle" aria-label="${t("drag")}">⠿</button><span class="t">${fragI(o.cards[k])}</span>
+        <span class="mv"><button data-mv="up" aria-label="${t("up")}">▲</button><button data-mv="dn" aria-label="${t("down")}">▼</button></span></li>`).join("")}</ol>
+      <div id="r"></div>
+      <div class="actions"><button class="btn" id="ck">${t("check")}</button></div>`;
+    $("#q").append(quitButton(() => summary(true)));
+    const L = $("#L"); makeSortable(L);
+    $("#ck").onclick = () => {
+      const lis = [...L.children]; let ok = 0;
+      lis.forEach((li,pos) => {
+        const k = +li.dataset.k, c = o.cards[k];
+        const good = k === pos; ok += good;
+        li.classList.add(good?"ok":"bad");
+        li.querySelector(".mv").outerHTML = `<span class="tag">${c.ch}:${vOf(c)}${t("gap")}${good?"✓":t("should_be", k+1)}</span>`;
+        li.querySelector(".handle").disabled = true;
+      });
+      const p = ok===lis.length ? 100 : ok*20;
+      total += p; log.push({o, p});
+      sfx.play(p===100 ? "hit" : p>0 ? "near" : "miss");
+      load();
+      rec.wrongOrder = rec.wrongOrder.filter(id => id !== o.id);
+      if (p < 100) rec.wrongOrder.push(o.id);
+      store.set(rec);
+      $("#r").innerHTML = `<div class="reveal"><div class="verdict">
+        <span class="pts ${p===100?"hit":p?"near":"miss"}">+${p}</span>
+        <span>${t("order_res", ok, lis.length, p===100)}</span></div></div>`;
+      $("#ck").textContent = gi+1<groups.length ? t("next_g") : t("see_result");
+      $("#ck").onclick = () => { gi++; next(); };
+      $("#ck").focus();
+    };
+  };
+  const summary = quit => {
+    if (!quit) track(back===soloHome ? "finish/order" : "finish/wrong-order");
+    if (!log.length) return back();
+    app.innerHTML = `<div class="progress"><span>${t("prog_ord_end", esc(title), quit, log.length, groups.length)}</span></div>
+      <p class="score">${total} <small>${t("pts_of", log.length*100)}</small></p>
+      ${back===soloHome ? "" : wbNote(log.filter(x => x.p===100).length, true)}
+      <ul class="list">${log.map(x => `<li><span class="f">${fragI(x.o.cards[0])} ……</span>
+        <span style="color:var(--${x.p===100?"hit":x.p?"near":"miss"})">${x.p===100?t("all_right"):t("pts", x.p)}</span></li>`).join("")}</ul>
+      <div class="actions"><button class="btn ghost" id="bk">${back===soloHome?t("back_home"):t("back_wrong")}</button></div>`;
+    $("#bk").onclick = back;
+  };
+  next();
+}
+
+/* ======================= 帶領者模式 ======================= */
+const TEAM_COLORS = [1,2,4,6,5,3];
+let leaderCfg = { scope:"all", from:1, to:N, game:"locate", teams:3, timer:true, secs:30, count:10 };
+function leaderSetup(){
+  setMode("leader");
+  const c = leaderCfg;
+  app.innerHTML = `
+    <section class="hero">${langBar()}<h1>${t("l_h1")}</h1>
+      <p>${t("l_p")}</p></section>
+    <div class="form">
+      <label>${t("l_game")}</label>
+      <select id="g"><option value="locate" ${c.game==="locate"?"selected":""}>${t("opt_loc")}</option>
+        <option value="order" ${c.game==="order"?"selected":""}>${t("opt_ord")}</option></select>
+      <label>${t("l_scope")}</label>
+      <select id="sc0"></select>
+      <label>${t("l_count")}</label><input id="n" type="number" min="1" max="30" value="${c.count}">
+      <label>${t("l_teams")}</label><input id="m" type="number" min="1" max="6" value="${c.teams}">
+      <label>${t("l_timer")}</label>
+      <span><label><input id="tm" type="checkbox" ${c.timer?"checked":""}>${t("on")}</label>${t("per_q")}
+        <input id="sc" type="number" min="5" max="180" step="5" value="${c.secs}">${t("secs")}</span>
+    </div>
+    <p class="legend" id="avail"></p>
+    <div class="actions" style="justify-content:flex-start"><button class="btn" id="go">${t("start")}</button></div>
+    ${FOOT("leader")}`;
+  bindLang(leaderSetup);
+  const read = () => {
+    const sc = SCOPES.find(x => x.key===$("#sc0").value) || SCOPES[0];
+    Object.assign(leaderCfg, { scope:sc.key, scopeName:scName(sc), from:sc.range[0], to:sc.range[1], game:$("#g").value, count:Math.max(1,+$("#n").value||10),
+      teams:Math.min(6,Math.max(1,+$("#m").value||3)), timer:$("#tm").checked, secs:Math.max(5,+$("#sc").value||30) });
+    return pool();
+  };
+  /* 這一輪實際題數：經文定位不超過範圍題數的一半；事件排序不限 */
+  const leaderN = n => Math.min(leaderCfg.count, leaderCfg.game==="locate" ? halfCap(n) : n);
+  const pool = () => leaderCfg.game==="locate"
+    ? LOC().filter(q => q.ch>=leaderCfg.from && q.ch<=leaderCfg.to)
+    : ORD().filter(o => o.cards.every(c => c.ch>=leaderCfg.from && c.ch<=leaderCfg.to));
+  /* 範圍選單依玩法重建：顯示各段可用題數；沒有題目的段落停用，原選擇不可用時改回全書 */
+  const fillScopes = () => {
+    const g = $("#g").value, cur = $("#sc0").value || c.scope;
+    const cnt = k => t(g==="locate" ? "n_q" : "n_g", k);
+    const n = sc => g==="locate" ? locateIn(sc).length : orderIn(sc).length;
+    const ok = SCOPES.some(sc => sc.key===cur && n(sc)) ? cur : "all";
+    $("#sc0").innerHTML = SCOPES.map(sc => `<option value="${sc.key}" ${sc.key===ok?"selected":""} ${n(sc)?"":"disabled"}>${esc(scName(sc))}${t("opt_range", sc.range[0], sc.range[1], n(sc)?cnt(n(sc)):t("no_q"))}</option>`).join("");
+  };
+  fillScopes();
+  const upd = () => { fillScopes(); const p = read(); const u = k => t(leaderCfg.game==="locate"?"n_q":"n_g", k);
+    const k = leaderN(p.length);
+    $("#avail").textContent = t("avail", u(p.length)) + (p.length && k < leaderCfg.count
+      ? (leaderCfg.game==="locate" && k < p.length ? t("avail_half", k, leaderCfg.count) : t("avail_less", leaderCfg.count, u(p.length))) : ""); $("#go").disabled = !p.length; };
+  app.querySelectorAll("select,input").forEach(x => x.onchange = upd); upd();
+  $("#go").onclick = () => { const p = read(); sfx.unlock(); track("play/leader-" + leaderCfg.game); leaderPlay(shuffle(p).slice(0, leaderN(p.length))); };
+}
+
+function leaderPlay(items){
+  const c = leaderCfg, L = "ABCDE";
+  /* 同一台裝置輪流作答：每題各組依序作答，答案先遮住；公布後一起揭曉並自動算分，之後鎖定。每題每組只記一筆（hist[i]） */
+  const teams = Array.from({length:c.teams}, (_,k) => ({ name:t("team", k+1), hist:[], color:secColor(TEAM_COLORS[k]) }));
+  const total = t => t.hist.reduce((a,b) => a+(b||0), 0);
+  let i = 0, tick = null;
+  const head = () => `<div class="progress"><span>${t("l_head", i+1, items.length, c.game==="locate", esc(c.scopeName||t("whole")), c.from, c.to)}</span>
+    <span><span id="left"></span><span id="q"></span></span></div>${c.timer?'<div class="timer"><i></i></div>':""}`;
+  const startTimer = onOut => {
+    clearInterval(tick); if (!c.timer) return;
+    let left = c.secs; const bar = $(".timer i"), lab = $("#left"), tm = $(".timer");
+    tm.style.visibility = ""; tm.classList.remove("out"); bar.style.transition = "none"; bar.style.width = "100%"; void bar.offsetWidth; bar.style.transition = "";
+    lab.textContent = t("secs_left", left);
+    tick = setInterval(() => { if (!bar.isConnected){ clearInterval(tick); return; }   // 已離開這一題（切換模式等）
+      left--; bar.style.width = `${100*Math.max(left,0)/c.secs}%`; lab.textContent = t("secs_left", Math.max(left,0));
+      if (left<=0){ clearInterval(tick); tm.classList.add("out"); lab.textContent = t("time_up"); sfx.play("timeup"); onOut(); } }, 1000);
+  };
+  const stopTimer = () => { clearInterval(tick); const lab = $("#left"); if (lab) lab.textContent = ""; const tm = $(".timer"); if (tm) tm.style.visibility = "hidden"; };
+  const addQuit = () => $("#q").append(quitButton(() => { clearInterval(tick); final(); }, t("end_round")));
+  const next = () => {
+    clearInterval(tick);
+    if (i >= items.length){ track("finish/leader-" + c.game); return final(); }
+    play(items[i]);
+  };
+  const play = item => {
+    const isLoc = c.game==="locate", o = item, q = item;
+    const idx = isLoc ? null : shuffledCards(o), n = isLoc ? 0 : o.cards.length;
+    const ans = teams.map(() => undefined);              // undefined＝還沒輪到；null＝沒有作答；數字（章）或陣列（卡片順序）
+    const startK = i % teams.length;                      // 每題換一組先答
+    const queue = teams.map((_,j) => (startK + j) % teams.length);
+    let cur = 0, picked = null, revealed = false;
+    const calc = a => a==null ? 0 : isLoc ? points(Math.abs(a - q.ch)) : (() => { const ok = a.filter((k,pos) => k===pos).length; return ok===n ? 100 : ok*20; })();
+    const seq = a => a.map(k => L[idx.indexOf(k)]).join(" ");
+    app.innerHTML = `${head()}
+      ${isLoc ? `${fragP(q)}<p class="ask">${t("ask")}</p><div id="s"></div>`
+              : `<p class="ask" style="margin-top:24px">${t("order_ask")}</p>
+                 <ol class="cards" id="L"></ol>`}
+      <div id="turn"></div><div id="r"></div>
+      <div class="teams">${teams.map((t,k) => `<div class="team" data-k="${k}" style="--c:${t.color}">
+        <div class="nm">${t.name}</div><div class="sc"><span class="tot">${total(t)}</span> <span class="gain"></span></div>
+        <div class="st"></div></div>`).join("")}</div>`;
+    addQuit();
+    let s = null, list = null;
+    const resetAnswerArea = () => {
+      picked = null;
+      if (isLoc){
+        $("#s").innerHTML = "";
+        s = strip({range:[c.from,c.to], onPick: ch => {
+          if (revealed || cur >= queue.length || ch<c.from || ch>c.to) return;
+          picked = ch; s.querySelectorAll(".cell").forEach(x => x.classList.toggle("picked", +x.dataset.ch===ch));
+          const b = $("#ok"); if (b){ b.disabled = false; b.textContent = t("confirm_ch", ch); }
+        }});
+        s.querySelectorAll(".cell").forEach(x => { const ch = +x.dataset.ch; if (ch<c.from || ch>c.to) x.disabled = true; });
+        $("#s").append(s);
+      } else {
+        list = $("#L");
+        list.innerHTML = idx.map((k,pos) => `<li class="ocard" data-k="${k}"><button class="handle" aria-label="${t("drag")}">⠿</button>
+          <span class="letter">${L[pos]}</span><span class="t">${fragI(o.cards[k])}</span>
+          <span class="mv"><button data-mv="up" aria-label="${t("up")}">▲</button><button data-mv="dn" aria-label="${t("down")}">▼</button></span></li>`).join("");
+        if (!list.dataset.sortable){ makeSortable(list); list.dataset.sortable = "1"; }
+      }
+    };
+    const status = () => {
+      app.querySelectorAll(".team").forEach(el => {
+        const k = +el.dataset.k, a = ans[k], now = !revealed && queue[cur]===k;
+        el.classList.toggle("now", now); el.classList.toggle("done", !revealed && a!==undefined);
+        if (!revealed) el.querySelector(".st").innerHTML = now ? t("answering") : a===undefined ? t("waiting") : a===null ? t("no_answer") : t("answered");
+      });
+    };
+    const turn = () => {
+      status();
+      const box = $("#turn");
+      if (cur >= queue.length){
+        stopTimer();
+        if (isLoc) s.querySelectorAll(".cell").forEach(x => x.disabled = true);
+        else list.querySelectorAll("button").forEach(b => b.disabled = true);
+        box.innerHTML = `<div class="turn" style="--c:var(--ink)"><div class="who">${t("all_done")}</div>
+          <button class="btn" id="rv">${t("reveal")}</button></div>`;
+        $("#rv").onclick = reveal; $("#rv").focus();
+        return;
+      }
+      const k = queue[cur], tm = teams[k], tr = t;
+      resetAnswerArea();
+      box.innerHTML = `<div class="turn" style="--c:${tm.color}">
+        <div class="who">${tr("turn", tm.name, isLoc)}</div>
+        <button class="btn" id="ok" ${isLoc?"disabled":""}>${isLoc?tr("pick_first"):tr("confirm_order")}</button>
+        <button class="link" id="skip">${tr("skip")}</button>
+        <button class="link" id="rvNow">${tr("reveal_now")}</button></div>`;
+      const submit = a => { ans[k] = a; cur++; turn(); };
+      $("#ok").onclick = () => submit(isLoc ? picked : [...list.children].map(li => +li.dataset.k));
+      $("#skip").onclick = () => submit(null);
+      $("#rvNow").onclick = reveal;
+      startTimer(() => {   // 時間到：以畫面上目前的答案送出；沒選章、或卡片完全沒動過＝沒有作答
+        if (isLoc) return submit(picked);
+        const a = [...list.children].map(li => +li.dataset.k);
+        submit(a.every((k,pos) => k===idx[pos]) ? null : a);
+      });
+    };
+    const reveal = () => {
+      if (revealed) return; revealed = true; stopTimer(); sfx.play("reveal");
+      $("#turn").innerHTML = "";
+      let best = -1;
+      const tr = t;
+      teams.forEach((t,k) => {
+        const a = ans[k] === undefined ? null : ans[k], pts = calc(a);
+        t.hist[i] = pts; best = Math.max(best, pts);
+        const el = app.querySelector(`.team[data-k="${k}"]`);
+        el.classList.remove("now","done");
+        el.querySelector(".tot").textContent = total(t);
+        const g = el.querySelector(".gain"); g.textContent = `+${pts}`; g.className = "gain " + (pts===100?"hit":pts>0?"near":"miss");
+        el.querySelector(".st").innerHTML = a==null ? tr("no_answer") : isLoc ? tr("ans_ch", a) : tr("ans_seq", seq(a), a.filter((x,pos)=>x===pos).length, n);
+      });
+      if (isLoc){
+        resetAnswerArea(); markStrip(s, q.ch, null);
+        const marks = teams.map((tm,k) => ans[k]==null ? "" : `<span style="--c:${tm.color}">${tr("mark", tm.name, ans[k])}</span>`).join("");
+        $("#r").innerHTML = `<div class="reveal"><div class="verdict"><span class="ref">${tr("answer_ref", q.ch, vOf(q))}</span>
+          <span class="legend">${tr("loc_rule")}</span></div>${marks?`<div class="tmarks">${marks}</div>`:""}
+          ${revealHTML(q)}<div class="actions"><button class="btn" id="nx">${i+1<items.length?tr("next_q"):tr("see_total")}</button></div></div>`;
+      } else {
+        list.innerHTML = o.cards.map((cd,k) => `<li class="ocard ok"><span class="letter">${L[idx.indexOf(k)]}</span>
+          <span class="t">${fragI(cd)}</span><span class="tag">${cd.ch}:${vOf(cd)}</span></li>`).join("");
+        $("#r").innerHTML = `<div class="reveal"><div class="verdict"><span class="pts hit">${tr("correct_order", seq(o.cards.map((_,k)=>k)))}</span>
+          <span class="legend">${tr("ord_rule")}</span></div>
+          <div class="actions"><button class="btn" id="nx">${i+1<items.length?tr("next_g"):tr("see_total")}</button></div></div>`;
+      }
+      setTimeout(() => sfx.play(best===100 ? "hit" : best>0 ? "near" : "miss"), 650);
+      $("#nx").onclick = () => { i++; next(); };
+    };
+    turn();
+  };
+  const final = () => {
+    const tots = teams.map(total), top = Math.max(...tots);
+    app.innerHTML = `<section class="hero"><h1>${(() => { const w = teams.filter((tm,k)=>tots[k]===top).map(tm=>tm.name);
+      return top===0 || teams.length===1 ? t("round_over") : w.length>1 ? t("tie", w) : t("top", w[0]); })()}</h1></section>
+      <div class="teams">${teams.map((tm,k) => `<div class="team" style="--c:${tm.color}"><div class="nm">${tm.name}</div><div class="sc">${tots[k]}</div></div>`).join("")}</div>
+      <div class="actions" style="justify-content:flex-start"><button class="btn" id="again">${t("again_round")}</button></div>`;
+    if (top > 0) sfx.play("reveal");
+    $("#again").onclick = leaderSetup;
+  };
+  next();
+}
+
+/* ---------- 模式切換 ---------- */
+function setMode(m){
+  document.body.classList.toggle("leader", m==="leader");
+  document.querySelectorAll(".modes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode===m));
+  m==="leader" ? bgm.stop() : bgm.start();
+}
+document.querySelectorAll(".modes button").forEach(b => b.onclick = () => b.dataset.mode==="leader" ? leaderSetup() : soloHome());
+/* 右上角音效開關（所有畫面都看得到） */
+const sfxBtn = $("#sfx");
+const sfxShow = () => { sfxBtn.setAttribute("aria-pressed", sfx.on); sfxBtn.setAttribute("aria-label", t("sfx_aria", sfx.on)); sfxBtn.querySelector(".st").textContent = t("on_off", sfx.on); };
+sfxShow();
+sfxBtn.onclick = () => { sfx.set(!sfx.on); sfxShow(); if (sfx.on) sfx.play("hit"); };   // 打開時試聽一次
+/* 背景音樂開關（只在個人模式顯示）；上次開著時，第一次點畫面後開始播（瀏覽器規定要先有使用者操作） */
+const bgmBtn = $("#bgm");
+const bgmShow = () => { bgmBtn.setAttribute("aria-pressed", bgm.on); bgmBtn.setAttribute("aria-label", t("bgm_aria", bgm.on)); bgmBtn.querySelector(".st").textContent = t("on_off", bgm.on); };
+bgmShow();
+bgmBtn.onclick = () => { bgm.set(!bgm.on); bgmShow(); bgm.on ? bgm.start() : bgm.stop(); if (bgm.on) track("bgm/on"); };
+document.addEventListener("pointerdown", () => { bgm.gesture = true; bgm.start(); }, { once: true, capture: true });
+document.addEventListener("visibilitychange", () => document.hidden ? bgm.stop() : bgm.start());
+$("#home").onclick = () => document.body.classList.contains("leader") ? leaderSetup() : soloHome();
+/* ⚙ 設定選單 */
+$("#setbtn").onclick = e => { e.stopPropagation(); setOpen($("#setmenu").hidden); };
+$("#setmenu").onclick = e => {
+  const b = e.target.closest("[data-lang]"); if (!b || b.disabled) return;
+  if (b.dataset.lang !== LANG) {
+    LANG = b.dataset.lang; try{ localStorage.setItem("mt-ch-lang", LANG); }catch(e){}
+    track("lang/" + LANG); applyStatic(); if (langRerender) langRerender();
+  }
+  setOpen(false); $("#setbtn").focus();
+};
+document.addEventListener("click", e => { if (!$("#setmenu").hidden && !$("#setw").contains(e.target)) setOpen(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#setmenu").hidden) { setOpen(false); $("#setbtn").focus(); } });
+/* 頁首等固定文字隨顯示語言更新（中文時與原本相同） */
+function applyStatic(){
+  const set = (sel, prop, v) => { const el = $(sel); if (el && el[prop] !== v) el[prop] = v; };
+  const attr = (sel, a, v) => { const el = $(sel); if (el && el.getAttribute(a) !== v) el.setAttribute(a, v); };
+  const html = document.documentElement, lang = EN() ? "en" : "zh-Hant";
+  if (html.lang !== lang) html.lang = lang;
+  if (document.title !== t("doc_title")) document.title = t("doc_title");
+  const brand = $("#home"); if (brand.firstChild.nodeValue !== BOOK()) brand.firstChild.nodeValue = BOOK();
+  set("#home small", "textContent", t("brand_small"));
+  attr(".modes", "aria-label", t("mode_aria"));
+  set('.modes [data-mode="solo"]', "textContent", t("solo"));
+  set('.modes [data-mode="leader"]', "textContent", t("leader"));
+  attr("#sfx", "title", t("sfx_title")); set("#sfx .sfxt", "textContent", t("sfx_lab"));
+  attr("#bgm", "title", t("bgm_title")); set("#bgm .sfxt", "textContent", t("bgm_lab"));
+  attr("#setbtn", "title", t("set_lab")); attr("#setbtn", "aria-label", t("set_lab")); set("#setbtn .sfxt", "textContent", t("set_lab"));
+  attr("#inst", "title", t("inst_title")); set("#inst .sfxt", "textContent", t("inst_lab"));
+  attr("#insthelp", "aria-label", t("insthelp_aria")); set("#insthelp b", "textContent", t("insthelp_head")); set("#insthelpx", "textContent", t("insthelp_ok"));
+  sfxShow(); bgmShow();
+  if (typeof setInstallHow === "function") setInstallHow();
+}
+let setInstallHow = null;
+applyStatic();
+soloHome();
+
+/* ---------- PWA（D-042）：只在獨立網頁（GitHub Pages）啟用；claude.ai 試玩頁在框架中，不註冊 ---------- */
+(() => {
+  let framed = true; try { framed = window.self !== window.top; } catch(e){}
+  const secure = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+  if (framed || !secure) return;
+  const add = (rel, href, extra={}) => { const l = document.createElement("link"); l.rel = rel; l.href = href; Object.assign(l, extra); document.head.append(l); };
+  add("manifest", "manifest.webmanifest");
+  add("apple-touch-icon", "icons/apple-touch-icon.png");
+  add("icon", "icons/icon-192.png", {type:"image/png"});
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (standalone) return;                                    // 已經是 App，不顯示安裝按鈕
+  const btn = $("#inst"), help = $("#insthelp");
+  let deferred = null;
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; btn.hidden = false; });
+  window.addEventListener("appinstalled", () => { btn.hidden = true; help.hidden = true; deferred = null; });
+  /* 依瀏覽器給安裝說明；按鈕一律顯示（Chrome 的安裝事件不一定觸發，例如從 LINE 開啟、或瀏覽器尚未判定可安裝） */
+  const ua = navigator.userAgent;
+  const ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const inApp = /Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(ua);
+  const howKey = inApp ? "how_inapp" : ios ? "how_ios" : /SamsungBrowser/i.test(ua) ? "how_samsung" : /Android/i.test(ua) ? "how_android" : "how_pc";
+  setInstallHow = () => { $("#insthow").innerHTML = t(howKey); };
+  setInstallHow();
+  btn.hidden = false;
+  btn.onclick = async () => {
+    if (deferred){ deferred.prompt(); try { await deferred.userChoice; } catch(e){} deferred = null; btn.hidden = true; }
+    else help.hidden = false;
+  };
+  $("#insthelpx").onclick = () => { help.hidden = true; };
+})();
+</script>
+</body>
+</html>

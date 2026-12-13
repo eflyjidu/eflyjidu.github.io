@@ -1,0 +1,7 @@
+{
+ "note": "網站設定（共用/上線管理規範 v1.1；聖經 D-099）：正式網址主機、GoatCounter 站名、GitHub repo、選卷首頁列出的書卷（依序；只列已上線的卷）。build_web.py 以 %%HOST%%、%%GCSITE%%、%%REPO%% 代入模板；build_home.py 產生 web/index.html。",
+ "host": "eflyjidu.github.io",
+ "goatcounter": "eflyjidu",
+ "repo": "eflyjidu/eflyjidu.github.io",
+ "home": ["matthew", "acts"]
+}

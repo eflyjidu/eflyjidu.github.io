@@ -106,7 +106,7 @@ try:
     make_book()
     r = subprocess.run([sys.executable, str(ROOT / "tools/build_web.py"), "--book", "zz50"], capture_output=True, text=True)
     check(r.returncode == 0, "50 章測試卷 build_web 成功 " + (r.stdout.strip()[-120:] or r.stderr.strip()[-200:]))
-    books = [("mt", ROOT / "web/index.html", 28, 7), ("acts", ROOT / "web/acts/index.html", 28, None),
+    books = [("mt", ROOT / "web/matthew/index.html", 28, 7), ("acts", ROOT / "web/acts/index.html", 28, None),
              ("zz50", ZW / "index.html", 50, 7)]
     with sync_playwright() as p:
         b = p.chromium.launch()

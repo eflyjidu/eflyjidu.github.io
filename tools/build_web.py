@@ -5,11 +5,12 @@ books/<key>/cuv.json 取出；本程式不含、也不接受任何手打經文�
 打包前逐筆核對片段是否逐字位於所標的節，任一不符即中止。
 
 用法：python3 tools/build_web.py [--book matthew]
-輸出（位置由 book.json 的 out_dir 決定；馬太福音為 web/，使徒行傳為 web/acts/）：
+輸出（位置由 book.json 的 out_dir 決定；馬太福音為 web/matthew/，使徒行傳為 web/acts/；web/index.html 是選卷首頁，由 build_home.py 產生）：
   index.html、sw.js、manifest.webmanifest、icons/*.png
 模板：web/template.html、web/sw.template.js 共用；書卷相關文字以佔位符代入：
   %%BOOK%% 書名｜%%N%% 章數｜%%PFX%% 本機存檔與離線快取的前綴（規格 v2.0 第 5.3 節）
   %%GC%% 統計事件前綴（book.json stats_code）｜%%FEEDBACK%% 意見回饋表單（book.json feedback_url）
+  %%HOST%% 正式網址主機｜%%GCSITE%% GoatCounter 站名｜%%REPO%% GitHub repo（tools/site.json，D-099）
 英文（BSB，需-003 第一期）：題目有 prompt_en／card_en 時，同樣從 books/<key>/bsb.json 切出並逐筆核對，
 資料加 frag_en、hl_en、ctx_en、note_en、ext_en（排序卡片加 frag_en），另加 name_en、sections_en；
 沒有英文資料的書卷輸出與以前完全相同。介面切換於第二期（dev-plan-en-ui）處理。
@@ -24,7 +25,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(__file__))
 from scripture import render, render_en  # noqa: E402
-from books import ROOT, get_book  # noqa: E402
+from books import ROOT, get_book, site  # noqa: E402
 
 book = get_book(description="產生網頁")
 text = book.text()
@@ -154,13 +155,19 @@ if not FEEDBACK:
     print(f"注意：{book.key} 的 book.json 沒有 feedback_url，關於頁不顯示意見回饋連結（不可部署；t_stats 會失敗）")
 
 
+SITE = site()                                           # 正式網址、統計站名、repo（tools/site.json，聖經 D-099）
+
+
 def fill(tpl):
     """代入書卷佔位符；代入後不得殘留任何 %%…%%。"""
     out = (tpl.replace("%%BOOK%%", book.name)
               .replace("%%N%%", str(book.cfg["chapters"]))
               .replace("%%PFX%%", book.prefix)
               .replace("%%GC%%", STATS)
-              .replace("%%FEEDBACK%%", FEEDBACK))
+              .replace("%%FEEDBACK%%", FEEDBACK)
+              .replace("%%HOST%%", SITE["host"])
+              .replace("%%GCSITE%%", SITE["goatcounter"])
+              .replace("%%REPO%%", SITE["repo"]))
     if "%%" in out:
         sys.exit("模板有未代入的佔位符")
     return out

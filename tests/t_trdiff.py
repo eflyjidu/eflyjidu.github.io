@@ -154,7 +154,7 @@ try:
                 check(not errs, f"{lang} {w}px：沒有 JS 錯誤 {errs[:2]}")
                 pg.close()
         # 3. 實際書卷沒有 tr_diff
-        for key, path, pfx in (("matthew", ROOT / "web/index.html", "mt"), ("acts", ROOT / "web/acts/index.html", "ac")):
+        for key, path, pfx in (("matthew", ROOT / "web/matthew/index.html", "mt"), ("acts", ROOT / "web/acts/index.html", "ac")):
             has = any(r.get("tr_diff") for r in Book(key).load("knowledge.json")["records"])
             for lang in ("zh", "bi", "en"):
                 pg = b.new_page(viewport={"width": 390, "height": 860})

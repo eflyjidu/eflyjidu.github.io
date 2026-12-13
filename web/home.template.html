@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF9F2">
+<meta name="robots" content="noindex, nofollow"><!-- 試玩期不讓搜尋引擎收錄（Q25）；正式公開時移除 -->
+<title>聖經學習遊戲</title>
+<link rel="icon" href="%%ICON%%">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-tc@5/500.css">
+<!-- 選卷首頁（聖經 D-099）：由 tools/build_home.py 依 tools/site.json 產生，只列本站的聖經軟體；本頁不是 App（不放 manifest、不註冊 Service Worker） -->
+<style>
+:root{
+  color-scheme:light;
+  --paper:#FFF9F2; --card:#FFFFFF; --ink:#3D3029; --muted:#7D6B60; --line:#F0E3D5;
+  --accent:#BF5E35; --accent-soft:#FBE7DA;
+  --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --sans:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(1200px 420px at 12% -8%,#FDEBDC 0,transparent 60%),radial-gradient(900px 380px at 100% 0,#FDF2E0 0,transparent 55%),var(--paper);background-attachment:fixed;color:var(--ink);font-family:var(--sans);line-height:1.6;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:40px 20px 64px}
+h1{font-family:var(--serif);font-weight:500;font-size:clamp(1.7rem,6vw,2.4rem);letter-spacing:.06em;margin:0}
+.sub{color:var(--muted);margin:4px 0 28px;font-size:.95rem}
+.list{display:grid;gap:14px}
+a.book{display:flex;align-items:center;gap:16px;padding:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:18px;text-decoration:none;color:inherit;box-shadow:0 2px 10px rgba(120,80,50,.06);transition:transform .15s,box-shadow .15s}
+a.book:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(120,80,50,.12)}
+a.book:focus-visible{outline:3px solid #6FA3CC;outline-offset:2px}
+a.book img{width:64px;height:64px;border-radius:14px;flex:none}
+.name{font-family:var(--serif);font-size:1.25rem;letter-spacing:.03em}
+.desc{color:var(--muted);font-size:.9rem;margin-top:2px}
+.tag{display:inline-block;margin-top:6px;font-size:.78rem;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:1px 10px}
+.go{margin-left:auto;color:var(--accent);font-size:1.4rem;flex:none}
+footer{margin-top:32px;color:var(--muted);font-size:.85rem}
+@media (max-width:420px){ a.book{gap:12px;padding:14px} a.book img{width:52px;height:52px} .name{font-size:1.1rem} }
+@media (prefers-reduced-motion:reduce){ a.book{transition:none} a.book:hover{transform:none} }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>聖經學習遊戲</h1>
+  <p class="sub" lang="en">Bible Learning Games</p>
+  <nav class="list" aria-label="選擇書卷">
+%%CARDS%%
+  </nav>
+  <footer>
+    <p>每個遊戲都可以安裝成手機或電腦上的 App。意見回饋、使用統計與授權說明，在各遊戲右上角的「關於」。</p>
+  </footer>
+</main>
+<script>
+/* 匿名使用統計（GoatCounter，站名 %%GCSITE%%；共用/上線管理規範 v1.1 第 6 節）：只在正式網址記錄本頁開啟次數 */
+if (location.hostname === "%%HOST%%") { try { const s = document.createElement("script"); s.async = true; s.src = "https://gc.zgo.at/count.js"; s.dataset.goatcounter = "https://%%GCSITE%%.goatcounter.com/count"; document.head.appendChild(s); } catch (e) {} }
+</script>
+</body>
+</html>

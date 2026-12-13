@@ -53,7 +53,7 @@
  "prefix": "mt",
  "stats_code": "mt",
  "feedback_url": "https://forms.gle/hGVKE15ZztHs8n1D8",
- "out_dir": "web",
+ "out_dir": "web/matthew",
  "order": {
   "seed": 20261207,
   "full_groups": 8,

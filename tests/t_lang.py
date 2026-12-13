@@ -167,7 +167,7 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch()
         # 1. 實際書卷：依資料決定是否顯示切換
-        for key, path in (("matthew", ROOT / "web/index.html"), ("acts", ROOT / "web/acts/index.html")):
+        for key, path in (("matthew", ROOT / "web/matthew/index.html"), ("acts", ROOT / "web/acts/index.html")):
             want = has_en(key)
             show = "顯示" if want else "不顯示"
             say = ("有英文資料，" if want else "沒有英文資料，") + show

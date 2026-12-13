@@ -2,15 +2,17 @@
 
 單卷原文小遊戲系列：「這是第幾章？」（經文定位）＋事件排序，每卷一個網頁／App，共用同一套遊戲引擎（規格 v2.0，多卷架構）。
 
-- 馬太福音：https://mikechou.github.io/bible-learning-games/（網頁 v0.7.1）
-- 使徒行傳：https://mikechou.github.io/bible-learning-games/acts/
+網站：https://eflyjidu.github.io/（選卷首頁；只列本站的聖經軟體，D-099）
+- 馬太福音：https://eflyjidu.github.io/matthew/
+- 使徒行傳：https://eflyjidu.github.io/acts/
+- 創世記：預定 https://eflyjidu.github.io/genesis/（製作中）
 
 ## 授權
 各部分授權不同，見 `LICENSE`：程式碼 MIT；經文和合本（ChiUn）公版，取自 scrollmapper/bible_databases（MIT）；英文經文 Berean Standard Bible（BSB）CC0（馬太福音英文版，需-003）；說明文字與題目設計 CC BY 4.0；背景音樂為公版曲調 NEW BRITAIN（1835）；字型 Noto（OFL，本 repo 不含字型檔）。
 
-## 意見回饋與使用統計（共用/上線管理規範 v1.0）
+## 意見回饋與使用統計（共用/上線管理規範 v1.1）
 - 意見回饋：每卷一份 Google 表單，網址寫在 `books/<key>/book.json` 的 `feedback_url`（關於頁連結）
-- 使用統計：GoatCounter（站名 mikechou，https://mikechou.goatcounter.com）。只在 mikechou.github.io 載入；事件前綴＝`book.json` 的 `stats_code`（馬太福音 `mt`、使徒行傳 `acts`）：
+- 使用統計：GoatCounter（站名 eflyjidu，https://eflyjidu.goatcounter.com）。只在 eflyjidu.github.io 載入（主機、站名、repo 寫在 `tools/site.json`）；選卷首頁只記開啟次數；事件前綴＝`book.json` 的 `stats_code`（馬太福音 `mt`、使徒行傳 `acts`）：
   `play/locate`、`finish/locate`、`play/order`、`finish/order`、`play/wrong-locate`、`finish/wrong-locate`、`play/wrong-order`、`finish/wrong-order`、`play/leader-locate`、`finish/leader-locate`、`play/leader-order`、`finish/leader-order`、`bgm/on`、`lang/zh`、`lang/bi`、`lang/en`（切換顯示語言；只在有英文資料的書卷）（finish＝完整一局，中途放棄不計）
 - 測試：`python3 tests/t_stats.py`
 
@@ -25,8 +27,10 @@
   - `pwa/`：manifest.webmanifest、icons/
   - `review/`：獨立 AI 審核結果、審核處理紀錄、人工審核表
 - `tools/`：共用程式，全部用 `--book <key>` 指定書卷（預設 matthew）；`tools/books.py` 讀取書卷設定
-- `web/template.html`、`web/sw.template.js`：共用網頁模板；書卷文字以 `%%BOOK%%`、`%%N%%`、`%%PFX%%` 在產生時代入
-- `web/`：馬太福音的輸出（index.html、sw.js、manifest.webmanifest、icons/，部署到 gh-pages 根目錄）；其他書卷輸出到 book.json 的 out_dir（例：`web/acts/`）
+- `tools/site.json`：網站設定（正式網址主機、GoatCounter 站名、repo、選卷首頁列出的書卷）
+- `web/template.html`、`web/sw.template.js`：共用網頁模板；書卷文字以 `%%BOOK%%`、`%%N%%`、`%%PFX%%` 等在產生時代入
+- `web/<key>/`：各卷輸出（index.html、sw.js、manifest.webmanifest、icons/；位置由 book.json 的 out_dir 決定：`web/matthew/`、`web/acts/`），部署到 gh-pages 同名資料夾
+- `web/home.template.html` → `web/index.html`：選卷首頁（`python3 tools/build_home.py`，先產生各卷網頁），部署到 gh-pages 根目錄；不是 App
 - `tests/`：Playwright 測試（見 tests/README.md）
 
 ## 經文規則（D-011，所有書卷適用）

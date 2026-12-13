@@ -49,6 +49,11 @@ class Book:
         return self.load("bsb.json")["chapters"] if self.has_en() else None
 
 
+def site():
+    """網站設定 tools/site.json（正式網址主機、GoatCounter 站名、repo、選卷首頁書卷；聖經 D-099）。"""
+    return json.load(open(ROOT / "tools" / "site.json", encoding="utf-8"))
+
+
 def get_book(argv=None, description=None):
     """解析命令列的 --book；其餘參數放在 book.args（list）。"""
     ap = argparse.ArgumentParser(description=description)

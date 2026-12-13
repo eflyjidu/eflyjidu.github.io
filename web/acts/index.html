@@ -434,12 +434,12 @@ function setOpen(open){
   m.hidden = !open; btn.setAttribute("aria-expanded", String(open));
 }
 
-/* ---------- 匿名使用統計（GoatCounter，站名 mikechou；共用/上線管理規範 v1.0 第 6 節） ----------
+/* ---------- 匿名使用統計（GoatCounter，站名 eflyjidu；共用/上線管理規範 v1.1 第 6 節） ----------
    只在正式網址載入（本機檔案、claude.ai 試玩頁不送出）；不用 cookie、不記個人身分、分數或作答內容。
    被擋或離線時 track() 什麼都不做，不影響遊戲。事件名稱一律加本卷代號前綴 acts/ */
-const STATS_ON = location.hostname === "mikechou.github.io";
+const STATS_ON = location.hostname === "eflyjidu.github.io";
 function track(name){ try{ if(STATS_ON && window.goatcounter && goatcounter.count) goatcounter.count({ path: "acts/" + name, title: name, event: true }); }catch(e){} }
-if(STATS_ON){ try{ const s = document.createElement("script"); s.async = true; s.src = "https://gc.zgo.at/count.js"; s.dataset.goatcounter = "https://mikechou.goatcounter.com/count"; document.head.appendChild(s); }catch(e){} }
+if(STATS_ON){ try{ const s = document.createElement("script"); s.async = true; s.src = "https://gc.zgo.at/count.js"; s.dataset.goatcounter = "https://eflyjidu.goatcounter.com/count"; document.head.appendChild(s); }catch(e){} }
 
 /* ---------- 本機紀錄（只存在這個瀏覽器） ---------- */
 const store = {
@@ -699,7 +699,7 @@ function aboutPage(back){
       <h3>使用統計</h3>
       <p>本網站以 GoatCounter 做匿名使用統計：網頁開啟次數，以及「這是第幾章？」、事件排序、錯題本、帶領者模式開始與完成的次數，和背景音樂被打開的次數${LANG_ON ? "、切換顯示語言（中／中英／英）的次數" : ""}。不使用 cookie，不記錄個人身分、分數或作答內容；分數與設定只存在您自己的瀏覽器裡。離線遊玩時不會回報。</p>
       <h3>來源與授權</h3>
-      <p>程式以 MIT 授權公開於 GitHub（github.com/MikeChou/bible-learning-games）；經文、說明文字、音樂與字型依下列各自的授權。</p>
+      <p>程式以 MIT 授權公開於 GitHub（github.com/eflyjidu/eflyjidu.github.io）；經文、說明文字、音樂與字型依下列各自的授權。</p>
       <ul>
         <li>經文：和合本（繁體）ChiUn，公版（Public Domain），取自 scrollmapper/bible_databases（固定版本 59b18c5）。遊戲中所有經文都由程式從原文檔取出，只移除斷詞空白，不改寫、不摘要。</li>${LANG_ON ? `
         <li>英文經文：Berean Standard Bible（BSB），CC0（放棄著作權，公眾領域），取自 scrollmapper/bible_databases（固定版本 59b18c5）。英文經文同樣由程式從原文檔取出，不改寫、不摘要；英文說明與介面文字同樣由 AI 撰寫、經獨立 AI 審核。</li>` : ""}${TD_ON ? `
@@ -722,7 +722,7 @@ function aboutPageEn(back){
       <h3>Usage statistics</h3>
       <p>This site uses GoatCounter for anonymous usage statistics: how often the page is opened; how often “Which Chapter?”, “Put in Order”, Missed Questions and Leader mode are started and finished; how often background music is turned on; and how often the display language (Chinese / Chinese + English / English) is switched. No cookies are used, and no personal identity, scores or answers are recorded; your scores and settings stay in your own browser. Nothing is reported while you play offline.</p>
       <h3>Sources and licenses</h3>
-      <p>The program is open source under the MIT License on GitHub (github.com/MikeChou/bible-learning-games). Scripture, notes, music and fonts follow their own licenses below.</p>
+      <p>The program is open source under the MIT License on GitHub (github.com/eflyjidu/eflyjidu.github.io). Scripture, notes, music and fonts follow their own licenses below.</p>
       <ul>
         <li>English Scripture: Berean Standard Bible (BSB), CC0 (public domain dedication), from scrollmapper/bible_databases (fixed version 59b18c5). All English Scripture in the game is taken from the source file by the program, never rewritten or summarized.</li>${TD_ON ? `
         <li>The † mark: a passage marked with † reads differently in the Chinese Union Version and the BSB (for example, a number or a word). Each is shown exactly as in its own translation; this is not an error in the question.</li>` : ""}
