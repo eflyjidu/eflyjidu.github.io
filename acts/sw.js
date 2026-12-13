@@ -1,5 +1,5 @@
 /* 使徒行傳原文小遊戲 — Service Worker（由 tools/build_web.py 產生 web/sw.js；版本＝網頁檔案雜湊） */
-const VERSION = "c601d8496be3";
+const VERSION = "7c8d07c3a968";
 const SHELL = "ac-shell-" + VERSION, RUNTIME = "ac-runtime";
 const FILES = ["./", "./index.html", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png"];
